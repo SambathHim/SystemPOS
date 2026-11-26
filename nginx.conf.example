@@ -1,0 +1,85 @@
+# ==============================================================================
+# SystemPOS - Production Nginx Reverse Proxy Configuration Example
+# Place this in /etc/nginx/sites-available/systempos and symlink to /etc/nginx/sites-enabled/
+# Replace 'yourdomain.com' with your actual registered domain name.
+# ==============================================================================
+
+# 1. HTTP Server - Redirects all HTTP traffic to HTTPS (SSL)
+server {
+    listen 80;
+    listen [::]:80;
+    server_name yourdomain.com www.yourdomain.com;
+
+    # Let's Encrypt Certbot ACME challenge
+    location /.well-known/acme-challenge/ {
+        root /var/www/certbot;
+    }
+
+    location / {
+        return 301 https://$host$request_uri;
+    }
+}
+
+# 2. HTTPS Server - Reverse Proxy for Frontend + Backend
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name yourdomain.com www.yourdomain.com;
+
+    # SSL Certificates (managed automatically by Let's Encrypt Certbot)
+    # ssl_certificate /etc/letsencrypt/live/yourdomain.com/fullchain.pem;
+    # ssl_certificate_key /etc/letsencrypt/live/yourdomain.com/privkey.pem;
+
+    ssl_protocols TLSv1.2 TLSv1.3;
+    ssl_ciphers HIGH:!aNULL:!MD5;
+    ssl_prefer_server_ciphers on;
+
+    # Maximum file upload size (for product images)
+    client_max_body_size 20M;
+
+    # --------------------------------------------------------------------------
+    # Frontend - Serve built Vue 3 static assets
+    # --------------------------------------------------------------------------
+    location / {
+        root /var/www/systempos/integrate-frontend/dist;
+        index index.html;
+        try_files $uri $uri/ /index.html;
+    }
+
+    # --------------------------------------------------------------------------
+    # Backend API - Reverse proxy to Express.js server (running on port 3000)
+    # --------------------------------------------------------------------------
+    location /api/ {
+        proxy_pass http://127.0.0.1:3000/api/;
+        proxy_http_version 1.1;
+
+        # WebSocket & connection headers
+        proxy_set_header Upgrade $http_upgrade;
+        proxy_set_header Connection 'upgrade';
+
+        # Forward real client host and IP
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        # Timeouts for longer requests (e.g. image upload, reports)
+        proxy_connect_timeout 60s;
+        proxy_send_timeout 60s;
+        proxy_read_timeout 60s;
+    }
+
+    # --------------------------------------------------------------------------
+    # Static Uploads - Reverse proxy to uploaded product/avatar images
+    # --------------------------------------------------------------------------
+    location /uploads/ {
+        proxy_pass http://127.0.0.1:3000/uploads/;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+
+        expires 30d;
+        add_header Cache-Control "public, no-transform";
+    }
+}

@@ -1,0 +1,46 @@
+# ==============================================================================
+# SystemPOS Root .gitignore
+# Prevents accidental leakage of secrets, keys, database URIs, and build artifacts
+# ==============================================================================
+
+# Secrets and environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.cert
+*.crt
+
+# Node modules & package manager locks
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.pnpm-store/
+
+# Build artifacts
+dist/
+dist-ssr/
+build/
+.output/
+
+# Uploaded user media (prevent pushing customer images to git)
+uploads/
+integrate-backend/uploads/
+!uploads/.gitkeep
+!integrate-backend/uploads/.gitkeep
+
+# System & OS files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+
+# IDE & Editor settings
+.idea/
+.vscode/
+*.sublime-project
+*.sublime-workspace

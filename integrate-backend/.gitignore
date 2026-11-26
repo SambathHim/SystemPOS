@@ -1,0 +1,25 @@
+# ==============================================================================
+# SystemPOS Backend .gitignore
+# ==============================================================================
+
+# Critical: Environment variables & secrets
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+
+# Dependencies
+node_modules/
+
+# Logs
+logs/
+*.log
+
+# Uploaded files
+uploads/
+!uploads/.gitkeep
+
+# OS files
+.DS_Store
+Thumbs.db
