@@ -650,17 +650,17 @@ function formatPrice(val) {
 </script>
 
 <template>
-  <div class="h-[calc(100vh-4rem)] flex flex-col lg:flex-row overflow-hidden bg-gray-800 text-white">
-    <div class="flex-1 flex flex-col min-w-0 border-r border-white/10 bg-gray-800 overflow-hidden">
+  <div class="min-h-[calc(100vh-4rem)] lg:h-screen flex flex-col lg:flex-row lg:overflow-hidden bg-gray-800 text-white pb-16 lg:pb-0">
+    <div class="flex-1 flex flex-col min-w-0 lg:border-r border-white/10 bg-gray-800 lg:overflow-hidden">
 
-      <div class="px-4 py-2.5 bg-gray-900 border-b border-white/10 flex flex-wrap items-center justify-between gap-3">
-        <div class="flex items-center gap-2.5">
+      <div class="px-3 sm:px-4 py-2.5 bg-gray-900 border-b border-white/10 flex flex-col sm:flex-row sm:flex-wrap sm:items-center justify-between gap-2.5 sm:gap-3">
+        <div class="flex items-center justify-between sm:justify-start gap-2.5">
           <!-- Live Scanner Indicator -->
           <div :class="[
             'flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-semibold border transition',
             barcodeToPcConnected 
               ? 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30 shadow-sm shadow-emerald-500/20' 
-              : 'bg-sky-500/10 text-sky-400 border-sky-500/30'
+              : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30'
           ]">
             <span class="relative flex h-2 w-2">
               <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
@@ -668,16 +668,16 @@ function formatPrice(val) {
             </span>
             <span class="font-bold">{{ barcodeToPcConnected ? t('register.barcodeConnected') : t('register.barcodeDisconnected') }}</span>
           </div>
-          <span class="text-xs text-gray-400 hidden sm:inline">
+          <span class="text-xs text-gray-400 hidden xl:inline">
             {{ barcodeToPcConnected ? 'Mobile scanner connected! Aim phone camera at any barcode' : t('register.barcodePlaceholder') }}
           </span>
         </div>
 
         <!-- Scanner Gun Input, Language Toggle & Theme Toggle -->
-        <div class="flex items-center gap-2 flex-1 sm:max-w-lg justify-end">
-          <form @submit.prevent="handleScannerSubmit" class="flex items-center gap-2 flex-1 max-w-sm">
+        <div class="flex items-center gap-2 w-full sm:w-auto sm:flex-1 sm:max-w-lg justify-end">
+          <form @submit.prevent="handleScannerSubmit" class="flex items-center gap-2 flex-1 min-w-0 sm:max-w-sm">
             <div class="relative flex-1">
-              <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-sky-400">
+              <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3 text-emerald-400">
                 <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
                   <path stroke-linecap="round" stroke-linejoin="round"
                     d="M3.75 4.875c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5A1.125 1.125 0 0 1 3.75 9.375v-4.5ZM3.75 14.625c0-.621.504-1.125 1.125-1.125h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM14.625 3.75h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5ZM14.625 14.625h4.5c.621 0 1.125.504 1.125 1.125v4.5c0 .621-.504 1.125-1.125 1.125h-4.5a1.125 1.125 0 0 1-1.125-1.125v-4.5c0-.621.504-1.125 1.125-1.125Z" />
@@ -686,10 +686,10 @@ function formatPrice(val) {
               <input ref="scannerInputRef" v-model="barcodeInput" data-scanner="true" type="search"
                 name="pos-barcode-scanner" autocomplete="off" data-lpignore="true" data-form-type="other"
                 :placeholder="t('register.barcodePlaceholder')"
-                class="w-full rounded-lg bg-gray-800 pl-9 pr-3 py-1.5 text-xs text-white placeholder-gray-400 ring-1 ring-sky-500/40 focus:ring-2 focus:ring-sky-500 outline-none transition font-mono" />
+                class="w-full rounded-lg bg-gray-800 pl-9 pr-3 py-1.5 text-xs text-white placeholder-gray-400 ring-1 ring-emerald-500/40 focus:ring-2 focus:ring-emerald-500 outline-none transition font-mono" />
             </div>
             <button type="submit"
-              class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-md shadow-sky-600/20 transition shrink-0">
+              class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-md shadow-emerald-600/20 transition shrink-0">
               Scan
             </button>
           </form>
@@ -710,8 +710,8 @@ function formatPrice(val) {
         <button v-for="p in posState.products.slice(0, 5)" :key="'scan-' + p.id"
           @click="processBarcodeScan(p.barcode)"
           :title="`Scan barcode ${p.barcode} for ${p.name}`"
-          class="px-2 py-0.5 rounded bg-gray-800 hover:bg-sky-600/30 hover:border-sky-500/40 border border-white/10 text-gray-300 hover:text-white transition whitespace-nowrap shrink-0 flex items-center gap-1.5">
-          <span class="font-mono text-sky-400">{{ p.barcode }}</span>
+          class="px-2 py-0.5 rounded bg-gray-800 hover:bg-emerald-600/30 hover:border-emerald-500/40 border border-white/10 text-gray-300 hover:text-white transition whitespace-nowrap shrink-0 flex items-center gap-1.5">
+          <span class="font-mono text-emerald-400">{{ p.barcode }}</span>
           <span class="truncate max-w-[100px]">({{ p.name }})</span>
         </button>
       </div>
@@ -737,8 +737,8 @@ function formatPrice(val) {
         </div>
       </transition>
 
-      <div class="p-4 border-b border-white/10 space-y-3 bg-gray-800 shrink-0">
-        <div class="flex gap-3">
+      <div class="p-3 sm:p-4 border-b border-white/10 space-y-3 bg-gray-800 shrink-0">
+        <div class="flex flex-col sm:flex-row gap-2.5 sm:gap-3">
           <div class="relative flex-1">
             <div class="pointer-events-none absolute inset-y-0 left-0 flex items-center pl-3">
               <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
@@ -749,7 +749,7 @@ function formatPrice(val) {
             <input v-model="searchQuery" @keydown.enter="handleSearchEnter" type="search"
               name="pos-product-search" autocomplete="off" data-lpignore="true" data-form-type="other"
               placeholder="Search product name or scan barcode (Press Enter)..."
-              class="w-full rounded-lg bg-gray-800 pl-9 pr-4 py-2 text-sm text-white placeholder-gray-400 ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none transition" />
+              class="w-full rounded-lg bg-gray-800 pl-9 pr-4 py-2 text-sm text-white placeholder-gray-400 ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none transition" />
             <button v-if="searchQuery" @click="searchQuery = ''"
               class="absolute inset-y-0 right-0 pr-3 flex items-center text-xs text-gray-400 hover:text-white">
               Clear
@@ -763,18 +763,18 @@ function formatPrice(val) {
             </button>
           </div>
         </div>
-        <div class="flex items-center gap-2 scrollbar-thin">
+        <div class="flex items-center gap-2 overflow-x-auto pb-1 scrollbar-thin">
           <button v-for="cat in categories" :key="cat" @click="selectedCategory = cat" :class="[
             'px-3.5 py-1.5 rounded-lg text-xs font-medium whitespace-nowrap transition shrink-0',
             selectedCategory === cat
-              ? 'bg-sky-600 text-white shadow-md shadow-sky-600/25'
+              ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25'
               : 'bg-gray-800/80 text-gray-300 hover:bg-gray-800 hover:text-white ring-1 ring-white/10'
           ]">
             {{ cat }}
           </button>
         </div>
       </div>
-      <div class="flex-1 overflow-y-auto p-4 transform-gpu">
+      <div class="flex-1 lg:overflow-y-auto p-3 sm:p-4 transform-gpu">
         <div v-if="filteredProducts.length === 0" class="flex flex-col items-center justify-center h-64 text-gray-500">
           <svg class="h-10 w-10 mb-2 stroke-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round"
@@ -784,13 +784,13 @@ function formatPrice(val) {
           <p class="text-xs mt-1 text-gray-600">You can add new custom products in Products & Stock.</p>
         </div>
 
-        <div v-else class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 gap-3.5">
+        <div v-else class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 gap-3 sm:gap-3.5">
           <div v-for="product in filteredProducts" :key="product.id" @click="addToCart(product)" :class="[
             'group relative rounded-xl bg-gray-800 border overflow-hidden flex flex-col cursor-pointer transition select-none',
             lastScannedId === product.id ? 'border-emerald-500 ring-2 ring-emerald-500/50 shadow-lg shadow-emerald-500/20' : 'border-white/10',
             product.stock <= 0
               ? 'opacity-40 cursor-not-allowed border-red-500/20'
-              : 'hover:border-sky-500/60 hover:shadow-lg hover:shadow-sky-500/10 active:scale-[0.98]'
+              : 'hover:border-emerald-500/60 hover:shadow-lg hover:shadow-emerald-500/10 active:scale-[0.98]'
           ]">
             <div class="aspect-4/3 w-full bg-gray-800 overflow-hidden relative">
               <img :src="product.image" :alt="product.name"
@@ -823,14 +823,14 @@ function formatPrice(val) {
                   <span class="text-[10px] text-gray-400 font-mono">#{{ product.barcode }}</span>
                   <button type="button" @click.stop="processBarcodeScan(product.barcode)"
                     title="Simulate Barcode Scan into Cart"
-                    class="text-[9px] px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-400 hover:bg-sky-500/30 transition">
+                    class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-400 hover:bg-emerald-500/30 transition">
                     Scan
                   </button>
                 </div>
               </div>
               <div class="mt-2.5 flex items-center justify-between">
                 <div class="flex flex-col">
-                  <span class="text-sm sm:text-base font-bold text-sky-400/90">
+                  <span class="text-sm sm:text-base font-bold text-emerald-400/90">
                     {{ formatPrice(product.price) }}
                   </span>
                   <span class="text-[10px] text-gray-400">
@@ -838,7 +838,7 @@ function formatPrice(val) {
                   </span>
                 </div>
                 <span
-                  class="h-6 w-6 rounded-lg bg-sky-500/15 text-sky-400 group-hover:bg-sky-600 group-hover:text-white flex items-center justify-center transition">
+                  class="h-6 w-6 rounded-lg bg-emerald-500/15 text-emerald-400 group-hover:bg-emerald-600 group-hover:text-white flex items-center justify-center transition">
                   <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
                   </svg>
@@ -851,12 +851,12 @@ function formatPrice(val) {
     </div>
 
     <!-- RIGHT: ORDER CART & BILL PANEL -->
-    <div class="w-full lg:w-96 flex flex-col bg-gray-800 border-t lg:border-t-0 lg:border-l border-white/10 shrink-0">
+    <div id="pos-cart-panel" class="w-full lg:w-96 xl:w-[25rem] flex flex-col bg-gray-800 border-t lg:border-t-0 lg:border-l border-white/10 shrink-0 lg:h-screen">
 
       <!-- Cart Header -->
       <div class="p-4 border-b border-white/10 flex items-center justify-between bg-gray-800">
         <div class="flex items-center gap-2">
-          <div class="h-8 w-8 rounded-lg bg-sky-500/15 text-sky-400 flex items-center justify-center">
+          <div class="h-8 w-8 rounded-lg bg-emerald-500/15 text-emerald-400 flex items-center justify-center">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round"
                 d="M2.25 3h1.386c.51 0 .955.343 1.087.835l.383 1.437M7.5 14.25a3 3 0 0 0-3 3h15.75m-12.75-3h11.218c1.121-2.3 2.1-4.684 2.924-7.138a60.114 60.114 0 0 0-16.536-1.84M7.5 14.25 5.106 5.272M6 20.25a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Zm12.75 0a.75.75 0 1 1-1.5 0 .75.75 0 0 1 1.5 0Z" />
@@ -897,7 +897,7 @@ function formatPrice(val) {
           <img :src="item.image" :alt="item.name" class="h-12 w-12 rounded-lg object-cover bg-gray-800 shrink-0" />
           <div class="flex-1 min-w-0">
             <h4 class="text-xs font-medium text-white truncate">{{ item.name }}</h4>
-            <p class="text-[11px] text-sky-400 font-semibold">{{ formatPrice(item.price) }}</p>
+            <p class="text-[11px] text-emerald-400 font-semibold">{{ formatPrice(item.price) }}</p>
           </div>
 
           <!-- Quantity Stepper -->
@@ -931,7 +931,7 @@ function formatPrice(val) {
           <div class="flex items-center gap-1">
             <button v-for="d in [0, 5, 10, 15]" :key="d" @click="discountPercent = d" :class="[
               'px-2 py-0.5 rounded text-[11px] font-medium transition',
-              discountPercent === d ? 'bg-sky-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'
+              discountPercent === d ? 'bg-emerald-600 text-white' : 'bg-gray-800 text-gray-400 hover:text-white'
             ]">
               {{ d }}%
             </button>
@@ -963,7 +963,7 @@ function formatPrice(val) {
                 class="px-1.5 py-0.5 rounded text-[10px] font-bold transition flex items-center gap-1 border"
                 :class="checkoutCurrency === 'KHR'
                   ? 'bg-red-500/15 border-red-500/30 text-red-400 hover:bg-red-500/25'
-                  : 'bg-sky-500/15 border-sky-500/30 text-sky-400 hover:bg-sky-500/25'"
+                  : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-400 hover:bg-emerald-500/25'"
                 title="Click to toggle currency between USD and Khmer Riel">
                 <span>{{ checkoutCurrency === 'KHR' ? '៛ KHR' : '$ USD' }}</span>
                 <span class="text-[9px] opacity-75">⇄</span>
@@ -977,7 +977,7 @@ function formatPrice(val) {
             </p>
           </div>
           <button @click="openPaymentModal" :disabled="posState.cart.length === 0"
-            class="flex items-center gap-2 px-5 py-3 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-semibold text-sm shadow-lg shadow-sky-600/25 disabled:opacity-40 disabled:cursor-not-allowed transition">
+            class="flex items-center gap-2 px-5 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-600/25 disabled:opacity-40 disabled:cursor-not-allowed transition">
             <span>{{ t('register.charge') }}</span>
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5 21 12m0 0-7.5 7.5M21 12H3" />
@@ -985,6 +985,24 @@ function formatPrice(val) {
           </button>
         </div>
       </div>
+    </div>
+
+    <!-- MOBILE FLOATING CART BAR (< lg) -->
+    <div v-if="posState.cart.length > 0"
+      class="lg:hidden fixed bottom-3 inset-x-3 z-30">
+      <a href="#pos-cart-panel"
+        class="flex items-center justify-between px-4 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-500 text-white shadow-xl border border-emerald-400/30">
+        <div class="flex items-center gap-2.5">
+          <span class="px-2 py-0.5 rounded-lg bg-white/20 text-xs font-bold">{{ totalCartItems }}</span>
+          <span class="text-xs font-semibold">{{ t('register.title') }}</span>
+        </div>
+        <div class="flex items-center gap-2">
+          <span class="text-sm font-black">
+            {{ checkoutCurrency === 'KHR' ? `${totalInKHR.toLocaleString()} ៛` : `$${totalInUSD.toFixed(2)}` }}
+          </span>
+          <span class="text-xs font-semibold opacity-90">↓</span>
+        </div>
+      </a>
     </div>
 
     <!-- PAYMENT MODAL -->
@@ -996,7 +1014,7 @@ function formatPrice(val) {
             <h3 class="text-base font-bold text-white">{{ t('register.paymentCheckout') }}</h3>
             <p class="text-xs text-gray-400">
               {{ totalCartItems }} {{ t('common.units') }} • {{ t('receipt.total') }}:
-              <span class="font-black text-sm" :class="checkoutCurrency === 'KHR' ? 'text-red-400' : 'text-sky-400'">
+              <span class="font-black text-sm" :class="checkoutCurrency === 'KHR' ? 'text-red-400' : 'text-emerald-400'">
                 {{ checkoutCurrency === 'KHR' ? `${totalInKHR.toLocaleString()} ៛` : `$${totalInUSD.toFixed(2)}` }}
               </span>
               <span class="text-[10px] text-gray-400 ml-1">({{ dualCurrencyConversion }})</span>
@@ -1016,7 +1034,7 @@ function formatPrice(val) {
           <div class="p-2 rounded-xl bg-gray-800/80 border border-white/10 flex items-center justify-between">
             <div class="flex items-center gap-1.5">
               <span class="text-xs font-medium text-gray-400">{{ t('common.currency') }}:</span>
-              <span class="text-xs font-bold" :class="checkoutCurrency === 'KHR' ? 'text-red-400' : 'text-sky-400'">
+              <span class="text-xs font-bold" :class="checkoutCurrency === 'KHR' ? 'text-red-400' : 'text-emerald-400'">
                 {{ checkoutCurrency === 'KHR' ? t('common.khr') : t('common.usd') }}
               </span>
               <span class="text-[10px] text-gray-400 hidden sm:inline">(1$ = {{ exchangeRate.toLocaleString() }}៛)</span>
@@ -1027,7 +1045,7 @@ function formatPrice(val) {
                 :class="[
                   'px-3 py-1 rounded-md text-xs font-bold transition flex items-center gap-1',
                   checkoutCurrency === 'USD'
-                    ? 'bg-sky-600 text-white shadow'
+                    ? 'bg-emerald-600 text-white shadow'
                     : 'text-gray-400 hover:text-white'
                 ]">
                 <span>$ USD</span>
@@ -1052,7 +1070,7 @@ function formatPrice(val) {
             <button @click="setPaymentMethod('Cash')" :class="[
               'py-3 px-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1.5 transition border',
               selectedPaymentMethod === 'Cash'
-                ? 'bg-sky-500/15 border-sky-500 text-sky-300 ring-1 ring-sky-500/50'
+                ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300 ring-1 ring-emerald-500/50'
                 : 'bg-gray-800/80 border-white/10 text-gray-300 hover:bg-gray-800'
             ]">
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -1085,7 +1103,7 @@ function formatPrice(val) {
             <button @click="setPaymentMethod('Card')" :class="[
               'py-3 px-3 rounded-xl text-xs font-semibold flex flex-col items-center gap-1.5 transition border',
               selectedPaymentMethod === 'Card'
-                ? 'bg-sky-500/15 border-sky-500 text-sky-300 ring-1 ring-sky-500/50'
+                ? 'bg-emerald-500/15 border-emerald-500 text-emerald-300 ring-1 ring-emerald-500/50'
                 : 'bg-gray-800/80 border-white/10 text-gray-300 hover:bg-gray-800'
             ]">
               <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
@@ -1107,7 +1125,7 @@ function formatPrice(val) {
                   {{ activeCurrencySymbol }}
                 </span>
                 <input v-model="amountTendered" type="number" :step="checkoutCurrency === 'KHR' ? '100' : '0.01'" min="0"
-                  class="w-full rounded-xl bg-gray-800 pl-8 pr-4 py-2.5 text-lg font-bold text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                  class="w-full rounded-xl bg-gray-800 pl-8 pr-4 py-2.5 text-lg font-bold text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
               </div>
             </div>
 
@@ -1277,7 +1295,7 @@ function formatPrice(val) {
 
               <!-- Test Button -->
               <button @click="simulateTestKhqrPayment" type="button"
-                class="text-sky-400 hover:text-sky-300 font-semibold underline transition">
+                class="text-emerald-400 hover:text-emerald-300 font-semibold underline transition">
                 {{ t('register.simulateScan') }}
               </button>
             </div>
@@ -1285,8 +1303,8 @@ function formatPrice(val) {
 
           <!-- TAB 3: CARD -->
           <div v-else class="text-center py-6 space-y-3">
-            <div class="h-16 w-16 mx-auto rounded-2xl bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center">
-              <svg class="h-8 w-8 text-sky-400" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
+            <div class="h-16 w-16 mx-auto rounded-2xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
+              <svg class="h-8 w-8 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
                 <path stroke-linecap="round" stroke-linejoin="round"
                   d="M2.25 8.25h19.5M2.25 9h19.5m-16.5 5.25h6m-6 2.25h3m-3.75 3h15a2.25 2.25 0 0 0 2.25-2.25V6.75A2.25 2.25 0 0 0 19.5 4.5h-15a2.25 2.25 0 0 0-2.25 2.25v10.5A2.25 2.25 0 0 0 4.5 19.5Z" />
               </svg>
@@ -1318,7 +1336,7 @@ function formatPrice(val) {
 
             <!-- Regular Complete Button for Cash & Card -->
             <button v-else @click="completeCheckout" :disabled="!isCashValid"
-              class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-semibold text-xs shadow-lg shadow-sky-600/25 disabled:opacity-40 disabled:cursor-not-allowed transition">
+              class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs shadow-lg shadow-emerald-600/25 disabled:opacity-40 disabled:cursor-not-allowed transition">
               {{ t('register.completeAndPrint') }}
             </button>
           </div>
@@ -1431,7 +1449,7 @@ function formatPrice(val) {
             {{ t('receipt.printReceipt') }}
           </button>
           <button @click="closeReceipt"
-            class="flex-1 py-2.5 rounded-xl bg-sky-600 text-white font-sans font-semibold text-xs hover:bg-sky-500 transition">
+            class="flex-1 py-2.5 rounded-xl bg-emerald-600 text-white font-sans font-semibold text-xs hover:bg-emerald-500 transition">
             {{ t('register.newSale') }}
           </button>
         </div>

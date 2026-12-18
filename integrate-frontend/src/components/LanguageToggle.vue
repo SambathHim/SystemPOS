@@ -24,7 +24,7 @@ const props = defineProps({
     <button type="button" @click="setLocale('en')" :class="[
       'px-2.5 py-1 rounded-lg text-xs font-semibold flex items-center gap-1.5 transition-all',
       currentLocale === 'en'
-        ? 'bg-sky-600 text-white shadow-sm shadow-sky-600/30'
+        ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-600/30'
         : 'text-gray-400 hover:text-white'
     ]" title="English & US Dollar ($)">
       <span class="text-sm">🇺🇸</span>
@@ -44,7 +44,7 @@ const props = defineProps({
     class="px-3 py-1.5 rounded-xl border border-white/10 text-xs font-semibold flex items-center gap-2 transition"
     :class="currentLocale === 'km'
       ? 'bg-red-500/15 border-red-500/30 text-red-300 hover:bg-red-500/25'
-      : 'bg-sky-500/15 border-sky-500/30 text-sky-300 hover:bg-sky-500/25'">
+      : 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300 hover:bg-emerald-500/25'">
     <span class="text-sm">{{ currentLocale === 'km' ? '🇰🇭' : '🇺🇸' }}</span>
     <span>{{ currentLocale === 'km' ? 'ភាសាខ្មែរ (៛)' : 'English ($)' }}</span>
     <span class="text-[10px] opacity-60">⇄</span>

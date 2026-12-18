@@ -141,7 +141,7 @@ function formatOrderRowTotal(order) {
       <div>
         <div class="flex items-center gap-3">
           <h1 class="text-2xl font-bold text-white tracking-tight">{{ t('orders.title') }}</h1>
-          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-sky-500/10 text-sky-400 border border-sky-500/20">
+          <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
             {{ totalOrdersCount }} {{ t('common.actions') ? t('orders.totalOrders') : 'Orders' }}
           </span>
         </div>
@@ -153,7 +153,7 @@ function formatOrderRowTotal(order) {
         <!-- Viewing Currency Pill -->
         <button type="button" @click="toggleViewingCurrency"
           class="px-2.5 py-1.5 rounded-xl border border-white/10 text-xs font-bold flex items-center gap-1.5 transition shadow-sm"
-          :class="viewingCurrency === 'KHR' ? 'bg-red-500/20 text-red-300 border-red-500/30' : 'bg-sky-500/20 text-sky-300 border-sky-500/30'"
+          :class="viewingCurrency === 'KHR' ? 'bg-red-500/20 text-red-300 border-red-500/30' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'"
           :title="`Click to switch viewing currency (Currently: ${viewingCurrency})`">
           <span class="text-gray-400 font-normal">{{ t('orders.viewCurrency') }}:</span>
           <span>{{ viewingCurrency === 'KHR' ? '៛ KHR (រៀល)' : '$ USD (ដុល្លារ)' }}</span>
@@ -172,7 +172,7 @@ function formatOrderRowTotal(order) {
           ]"
             :key="tf.val" @click="selectedTimeframe = tf.val" :class="[
               'px-3 py-1 rounded-lg text-xs font-semibold transition',
-              selectedTimeframe === tf.val ? 'bg-sky-600 text-white shadow-md shadow-sky-600/25' : 'text-gray-400 hover:text-white'
+              selectedTimeframe === tf.val ? 'bg-emerald-600 text-white shadow-md shadow-emerald-600/25' : 'text-gray-400 hover:text-white'
             ]">
             {{ tf.label }}
           </button>
@@ -208,7 +208,7 @@ function formatOrderRowTotal(order) {
           <p class="text-2xl font-black text-white mt-1">{{ totalOrdersCount }}</p>
           <p class="text-[10px] text-gray-400 mt-0.5">{{ t('common.actions') ? 'Transactions completed' : '' }}</p>
         </div>
-        <div class="h-10 w-10 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center">
+        <div class="h-10 w-10 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
           <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="M19.5 14.25v-2.625a3.375 3.375 0 0 0-3.375-3.375h-1.5A1.125 1.125 0 0 1 13.5 7.125v-1.5a3.375 3.375 0 0 0-3.375-3.375H8.25m0 12.75h7.5m-7.5 3H12M10.5 2.25H5.625c-.621 0-1.125.504-1.125 1.125v17.25c0 .621.504 1.125 1.125 1.125h12.75c.621 0 1.125-.504 1.125-1.125V11.25a9 9 0 0 0-9-9Z" />
@@ -269,7 +269,7 @@ function formatOrderRowTotal(order) {
           </svg>
         </div>
         <input v-model="searchQuery" type="text" :placeholder="t('orders.searchOrders')"
-          class="w-full rounded-xl bg-gray-800 pl-9 pr-4 py-2 text-sm text-white placeholder-gray-400 ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+          class="w-full rounded-xl bg-gray-800 pl-9 pr-4 py-2 text-sm text-white placeholder-gray-400 ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
       </div>
     </div>
 
@@ -365,7 +365,7 @@ function formatOrderRowTotal(order) {
               <!-- Action -->
               <td class="py-3.5 px-4 text-center">
                 <button @click="viewReceipt(order)"
-                  class="px-3 py-1.5 rounded-lg bg-gray-800 text-xs font-semibold text-sky-400 hover:text-white hover:bg-sky-600 transition ring-1 ring-white/10">
+                  class="px-3 py-1.5 rounded-lg bg-gray-800 text-xs font-semibold text-emerald-400 hover:text-white hover:bg-emerald-600 transition ring-1 ring-white/10">
                   {{ t('receipt.reprintReceipt') }}
                 </button>
               </td>

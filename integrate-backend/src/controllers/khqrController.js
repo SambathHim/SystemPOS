@@ -13,6 +13,11 @@ function isLiveKeyConfigured() {
     return Boolean(key && key.trim() && !key.toLowerCase().includes('your_khqr_pro_api_key_here'));
 }
 
+function isBakongTokenConfigured() {
+    const token = process.env.BAKONG_TOKEN;
+    return Boolean(token && token.trim());
+}
+
 /**
  * POST /api/khqr/generate
  * Generates a Dynamic KHQR Code for the exact order amount with per-client bank account settings.
@@ -157,6 +162,8 @@ export const generatePaymentQR = asyncHandler(async (req, res) => {
         createdAt: Date.now()
     });
 
+    const bakongLive = isBakongTokenConfigured();
+
     return res.json({
         success: true,
         data: {
@@ -170,11 +177,13 @@ export const generatePaymentQR = asyncHandler(async (req, res) => {
             merchantName: khqrPayload.merchantName,
             bakongAccount,
             acquiringBank,
-            isLive: false,
-            provider: 'Standard Bakong Dynamic KHQR',
-            message: hasLive
-                ? 'Temporary fallback: Remote gateway was unreachable'
-                : 'Generated client-specific Bakong KHQR with exact amount'
+            isLive: bakongLive,
+            provider: bakongLive ? 'Bakong Open API (NBC)' : 'Standard Bakong Dynamic KHQR',
+            message: bakongLive
+                ? 'Generated official NBC Bakong Dynamic KHQR with real-time verification'
+                : (hasLive
+                    ? 'Temporary fallback: Remote gateway was unreachable'
+                    : 'Generated client-specific Bakong KHQR with exact amount')
         }
     });
 });
@@ -191,10 +200,49 @@ export const checkPaymentStatus = asyncHandler(async (req, res) => {
     }
 
     const hasLive = isLiveKeyConfigured();
+    const bakongLive = isBakongTokenConfigured();
     const apiKey = (process.env.KHQR_API_KEY || '').trim();
     const apiUrl = (process.env.KHQR_API_URL || 'https://apikhqr.com/api/v1').replace(/\/+$/, '');
 
-    // 1. If live key is active, query remote verification endpoint
+    // 1. If official NBC Bakong Open API token is configured, check transaction by MD5
+    if (bakongLive) {
+        try {
+            const bakongUrl = (process.env.BAKONG_API_URL || 'https://api-bakong.nbc.gov.kh/v1').replace(/\/+$/, '');
+            const bakongRes = await fetch(`${bakongUrl}/check_transaction_by_md5`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${process.env.BAKONG_TOKEN.trim()}`
+                },
+                body: JSON.stringify({ md5 }),
+                signal: AbortSignal.timeout(6000)
+            });
+
+            if (bakongRes.ok) {
+                const json = await bakongRes.json();
+                const isPaid = json?.responseCode === 0 && Boolean(json?.data);
+
+                if (isPaid && pendingTransactions.has(md5)) {
+                    pendingTransactions.get(md5).status = 'COMPLETED';
+                }
+
+                return res.json({
+                    success: true,
+                    data: {
+                        md5,
+                        paid: isPaid,
+                        status: isPaid ? 'COMPLETED' : 'PENDING',
+                        transaction: json?.data || null,
+                        isLive: true
+                    }
+                });
+            }
+        } catch (err) {
+            console.warn('Bakong Open API check warning:', err.message);
+        }
+    }
+
+    // 2. If API KHQR Pro live key is active, query remote verification endpoint
     if (hasLive) {
         try {
             const verifyRes = await fetch(`${apiUrl}/khqr/check`, {
@@ -272,6 +320,7 @@ export const simulatePayment = asyncHandler(async (req, res) => {
  */
 export const getKhqrConfig = asyncHandler(async (req, res) => {
     const hasLive = isLiveKeyConfigured();
+    const bakongLive = isBakongTokenConfigured();
     const userId = req.userId || req.user?.sub;
     let userSettings = null;
     if (userId) {
@@ -285,8 +334,8 @@ export const getKhqrConfig = asyncHandler(async (req, res) => {
     return res.json({
         success: true,
         data: {
-            hasLiveKey: hasLive,
-            provider: 'API KHQR Pro ($2/mo)',
+            hasLiveKey: hasLive || bakongLive,
+            provider: bakongLive ? 'Bakong Open API (NBC)' : 'Standard Bakong Dynamic KHQR',
             merchantName: userSettings?.khqrMerchantName || userSettings?.storeName || process.env.KHQR_MERCHANT_NAME || 'System POS Mart',
             merchantCity: userSettings?.khqrMerchantCity || process.env.KHQR_MERCHANT_CITY || 'Phnom Penh',
             bakongAccount: userSettings?.khqrBakongAccount || process.env.KHQR_BAKONG_ACCOUNT || '',

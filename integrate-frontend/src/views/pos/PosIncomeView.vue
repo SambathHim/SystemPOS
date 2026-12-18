@@ -76,7 +76,7 @@ function printIncomeReport() {
         <!-- Viewing Currency Pill (USD / KHR toggle) -->
         <button type="button" @click="toggleViewingCurrency"
           class="px-2.5 py-1.5 rounded-xl border border-white/10 text-xs font-bold flex items-center gap-1.5 transition shadow-sm"
-          :class="viewingCurrency === 'KHR' ? 'bg-red-500/20 text-red-300 border-red-500/30' : 'bg-sky-500/20 text-sky-300 border-sky-500/30'"
+          :class="viewingCurrency === 'KHR' ? 'bg-red-500/20 text-red-300 border-red-500/30' : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30'"
           :title="`Click to switch viewing currency (Currently: ${viewingCurrency})`">
           <span class="text-gray-400 font-normal">{{ currentLocale === 'km' ? 'រូបិយប័ណ្ណបង្ហាញ' : 'Currency' }}:</span>
           <span>{{ viewingCurrency === 'KHR' ? '៛ KHR (រៀល)' : '$ USD (ដុល្លារ)' }}</span>
@@ -103,7 +103,7 @@ function printIncomeReport() {
         :class="[
           'px-4 py-2 rounded-xl text-xs font-semibold whitespace-nowrap transition border',
           selectedTimeframe === tf.id
-            ? 'bg-sky-600 text-white border-sky-500 shadow-md shadow-sky-600/25'
+            ? 'bg-emerald-600 text-white border-emerald-500 shadow-md shadow-emerald-600/25'
             : 'bg-gray-900/60 text-gray-300 hover:text-white hover:bg-gray-900 border-white/5'
         ]">
         {{ tf.label }}
@@ -147,14 +147,14 @@ function printIncomeReport() {
       <div class="bg-gray-900 border border-white/10 rounded-2xl p-5 shadow-lg space-y-3">
         <div class="flex items-center justify-between text-xs text-gray-400">
           <span class="font-medium">{{ t('income.totalRevenue') }}</span>
-          <span class="p-1.5 rounded-lg bg-sky-500/10 text-sky-400">
+          <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
             <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
               <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 18.75a60.07 60.07 0 0 1 15.797 2.101c.727.198 1.453-.342 1.453-1.096V18.75M3.75 4.5v.75A.75.75 0 0 1 3 6H2.25m0 0H3m0 0h1.5m0 0v11.25m0-11.25h16.5m0 0v11.25m0-11.25H21m0 0h.75m0 0v11.25m-18 0h18" />
             </svg>
           </span>
         </div>
         <div>
-          <div class="text-2xl sm:text-3xl font-extrabold text-sky-400 tracking-tight">
+          <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400 tracking-tight">
             {{ formatPrice(incomeData.totalRevenue) }}
           </div>
           <p class="text-[11px] text-gray-400 font-mono mt-0.5">
@@ -226,7 +226,7 @@ function printIncomeReport() {
         </div>
         <div class="flex items-center gap-4 text-xs">
           <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></span> {{ currentLocale === 'km' ? 'ចំណេញ' : 'Profit' }}</span>
-          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-sky-500"></span> {{ currentLocale === 'km' ? 'ចំណូល' : 'Revenue' }}</span>
+          <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-emerald-500"></span> {{ currentLocale === 'km' ? 'ចំណូល' : 'Revenue' }}</span>
           <span class="flex items-center gap-1.5"><span class="h-2.5 w-2.5 rounded-sm bg-amber-500"></span> {{ currentLocale === 'km' ? 'ថ្លៃដើម' : 'Cost' }}</span>
         </div>
       </div>
@@ -239,7 +239,7 @@ function printIncomeReport() {
           <div class="absolute left-full mb-2 hidden group-hover:flex flex-col rounded-lg bg-gray-950 border border-white/10 p-2 text-[10px] shadow-xl z-20 whitespace-nowrap pointer-events-none">
             <span class="font-bold text-white">{{ point.date }}</span>
             <span class="text-emerald-400">{{ currentLocale === 'km' ? 'ចំណេញ' : 'Income' }}: {{ point.income >= 0 ? '+' : '' }}{{ formatPrice(point.income) }}</span>
-            <span class="text-sky-300">{{ currentLocale === 'km' ? 'ចំណូល' : 'Revenue' }}: {{ formatPrice(point.revenue) }}</span>
+            <span class="text-emerald-300">{{ currentLocale === 'km' ? 'ចំណូល' : 'Revenue' }}: {{ formatPrice(point.revenue) }}</span>
             <span class="text-amber-400">{{ currentLocale === 'km' ? 'ថ្លៃដើម' : 'Cost' }}: {{ formatPrice(point.cost) }}</span>
           </div>
 
@@ -249,7 +249,7 @@ function printIncomeReport() {
               class="w-3 rounded-t bg-emerald-500 transition-all duration-300 group-hover:bg-emerald-400"></div>
             <!-- Revenue Bar -->
             <div :style="{ height: getBarHeight(point.revenue) }"
-              class="w-3 rounded-t bg-sky-500/80 transition-all duration-300 group-hover:bg-sky-400"></div>
+              class="w-3 rounded-t bg-emerald-500/80 transition-all duration-300 group-hover:bg-emerald-400"></div>
           </div>
 
           <!-- Date label -->
@@ -313,7 +313,7 @@ function printIncomeReport() {
                 <span :class="[
                   'px-2 py-0.5 rounded-full text-[10px] font-bold',
                   prod.margin >= 40 ? 'bg-emerald-500/15 text-emerald-300' :
-                  prod.margin >= 20 ? 'bg-sky-500/15 text-sky-300' :
+                  prod.margin >= 20 ? 'bg-emerald-500/15 text-emerald-300' :
                   'bg-amber-500/15 text-amber-300'
                 ]">
                   {{ prod.margin }}%

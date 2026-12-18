@@ -161,7 +161,7 @@ function handleResetDefaults() {
           :class="[
             'lg:w-full px-3.5 py-2.5 rounded-xl text-xs font-semibold transition flex items-center justify-between gap-2 border text-left',
             activeTab === tab.id
-              ? 'bg-sky-600 text-white border-sky-500 shadow-sm'
+              ? 'bg-emerald-600 text-white border-emerald-500 shadow-sm'
               : 'bg-gray-800/60 text-gray-300 border-white/10 hover:text-white hover:bg-white/5 hover:border-white/20'
           ]">
           <span class="truncate">{{ tab.label }}</span>
@@ -185,25 +185,25 @@ function handleResetDefaults() {
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.storeName') }} *</label>
               <input v-model="settingsForm.storeName" type="text" required
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
 
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.branch') }}</label>
               <input v-model="settingsForm.branch" type="text"
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
 
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.address') }}</label>
               <input v-model="settingsForm.address" type="text"
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
 
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.phone') }}</label>
               <input v-model="settingsForm.phone" type="text"
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
           </div>
         </div>
@@ -217,7 +217,7 @@ function handleResetDefaults() {
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.currencySymbol') }}</label>
               <select v-model="settingsForm.currency"
-                class="w-full rounded-xl bg-gray-800 px-3 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none">
+                class="w-full rounded-xl bg-gray-800 px-3 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none">
                 <option value="$">$ (USD)</option>
                 <option value="៛">៛ (KHR - Riel)</option>
                 <option value="฿">฿ (THB - Baht)</option>
@@ -232,13 +232,13 @@ function handleResetDefaults() {
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.taxRate') }}</label>
               <input v-model="settingsForm.taxRate" type="number" step="0.1" min="0" max="100"
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
 
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.cashierName') }}</label>
               <input v-model="settingsForm.cashierName" type="text"
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
           </div>
         </div>
@@ -287,7 +287,7 @@ function handleResetDefaults() {
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.merchantName') }}</label>
               <input v-model="settingsForm.khqrMerchantName" type="text"
                 :placeholder="settingsForm.storeName || 'e.g. City Express Mart'"
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
               <p class="text-[10px] text-gray-400 mt-1">{{ currentLocale === 'km' ? 'ឈ្មោះដែលបង្ហាញលើអេក្រង់ទូរស័ព្ទរបស់អតិថិជនពេលស្កេន។' : 'Name displayed on customer phone app when scanning.' }}</p>
             </div>
 
@@ -295,13 +295,13 @@ function handleResetDefaults() {
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.merchantCity') }}</label>
               <input v-model="settingsForm.khqrMerchantCity" type="text"
                 placeholder="Phnom Penh"
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
 
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.acquiringBank') }}</label>
               <select v-model="settingsForm.khqrBank"
-                class="w-full rounded-xl bg-gray-800 px-3 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none">
+                class="w-full rounded-xl bg-gray-800 px-3 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none">
                 <option value="BAKONG">National Bank (Bakong)</option>
                 <option value="ABA">ABA Bank</option>
                 <option value="ACLEDA">ACLEDA Bank</option>
@@ -317,7 +317,7 @@ function handleResetDefaults() {
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.exchangeRateLabel') }}</label>
               <div class="relative">
                 <input v-model="settingsForm.khrExchangeRate" type="number" step="10" min="1000" max="10000"
-                  class="w-full rounded-xl bg-gray-800 pl-3.5 pr-14 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none font-bold" />
+                  class="w-full rounded-xl bg-gray-800 pl-3.5 pr-14 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none font-bold" />
                 <span class="absolute inset-y-0 right-0 pr-3.5 flex items-center text-xs font-semibold text-gray-400 pointer-events-none">
                   ៛ / $1
                 </span>
@@ -328,7 +328,7 @@ function handleResetDefaults() {
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.defaultCurrency') }}</label>
               <select v-model="settingsForm.defaultPaymentCurrency"
-                class="w-full rounded-xl bg-gray-800 px-3 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none">
+                class="w-full rounded-xl bg-gray-800 px-3 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none">
                 <option value="USD">{{ t('common.usd') }}</option>
                 <option value="KHR">{{ t('common.khr') }}</option>
               </select>
@@ -345,7 +345,7 @@ function handleResetDefaults() {
           <div>
             <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('settings.receiptFooter') }}</label>
             <textarea v-model="settingsForm.receiptFooter" rows="3"
-              class="w-full rounded-xl bg-gray-800 p-3 text-xs text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none mt-1"></textarea>
+              class="w-full rounded-xl bg-gray-800 p-3 text-xs text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none mt-1"></textarea>
           </div>
         </div>
 
@@ -380,7 +380,7 @@ function handleResetDefaults() {
               </div>
             </div>
             <button type="button" @click="showChangePinModal = true"
-              class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white text-xs font-semibold shadow-sm transition">
+              class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold shadow-sm transition">
               {{ currentLocale === 'km' ? 'ប្តូរលេខកូដ PIN' : 'Change PIN' }}
             </button>
           </div>
@@ -401,7 +401,7 @@ function handleResetDefaults() {
         <!-- Submit Button -->
         <div v-show="['profile', 'currency', 'khqr', 'receipt'].includes(activeTab)" class="border-t border-white/10 pt-4 flex justify-end">
           <button type="submit"
-            class="px-6 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-semibold text-sm shadow-lg shadow-sky-600/25 transition">
+            class="px-6 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-600/25 transition">
             {{ t('settings.saveSettings') }}
           </button>
         </div>
@@ -432,7 +432,7 @@ function handleResetDefaults() {
         </a>
 
         <a href="https://t.me/+855965768920" target="_blank" rel="noopener noreferrer"
-          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 border border-sky-500 text-xs font-semibold text-white shadow-sm transition">
+          class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 border border-emerald-500 text-xs font-semibold text-white shadow-sm transition">
           <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="currentColor">
             <path d="M11.944 0A12 12 0 0 0 0 12a12 12 0 0 0 12 12 12 12 0 0 0 12-12A12 12 0 0 0 12 0a12 12 0 0 0-.056 0zm4.962 7.224c.1-.002.321.023.465.14a.506.506 0 0 1 .171.325c.016.093.036.306.02.472-.18 1.898-.962 6.502-1.36 8.627-.168.9-.499 1.201-.82 1.23-.696.065-1.225-.46-1.9-.902-1.056-.693-1.653-1.124-2.678-1.8-1.185-.78-.417-1.21.258-1.91.177-.184 3.247-2.977 3.307-3.23.007-.032.014-.15-.056-.212s-.174-.041-.249-.024c-.106.024-1.793 1.14-5.061 3.345-.48.33-.913.49-1.302.48-.428-.008-1.252-.241-1.865-.44-.752-.245-1.349-.374-1.297-.789.027-.216.325-.437.893-.663 3.498-1.524 5.83-2.529 6.998-3.014 3.332-1.386 4.025-1.627 4.476-1.635z" />
           </svg>
@@ -466,7 +466,7 @@ function handleResetDefaults() {
             </label>
             <input v-model="changePinPassword" type="password" required autocomplete="current-password"
               placeholder="••••••••"
-              class="w-full px-3 py-2 rounded-xl bg-gray-800 text-white text-sm ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+              class="w-full px-3 py-2 rounded-xl bg-gray-800 text-white text-sm ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
 
           <div>

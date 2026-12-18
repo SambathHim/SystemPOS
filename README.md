@@ -49,7 +49,7 @@ flowchart TB
 
     subgraph DataLayer ["Data & Storage Layer"]
         MongoDB[("MongoDB Atlas (Replica Set)")]
-        S3["AWS S3 / Cloudinary (Product Media)"]
+        S3["AWS S3 (Product Media + Local Fallback)"]
     end
 
     subgraph ExternalServices ["External Services"]
@@ -95,17 +95,21 @@ flowchart TB
 * **Cash Settlement with Dual-Currency Engine**:
   * Real-time currency conversion between **USD ($)** and **KHR (៛)** at configurable exchange rates (default `4,100 KHR / 1 USD`).
   * Calculates exact change in both USD and KHR to prevent cashier math errors.
-* **Bakong KHQR (National Bank of Cambodia)**:
-  * Generates dynamic, standard-compliant EMVCo KHQR payloads with exact amounts.
-  * Real-time polling verification to confirm payment status before completing sale.
+* **Bakong KHQR (National Bank of Cambodia — Native EMVCo Engine)**:
+  * Generates dynamic, EMVCo-compliant KHQR payloads (`010212`) natively on the backend (`khqrGenerator.js`) with **CRC-16/CCITT-FALSE** (`Tag 63`), mandatory **Tag 99** creation/expiration timestamps, and **ABA Bank / Bakong** routing (`Tag 29`).
+  * Renders high-density QR SVGs via `qrcode` with **Level H (30%) Reed-Solomon error correction** and a centered currency badge (`$` for USD, `៛` for KHR).
+  * **Dual-Currency Account Routing**: Supports separate **USD Account / Bakong ID** and optional **KHR Account / Bakong ID** in Store Settings, automatically selecting the matching settlement account at checkout.
+* **Scrollable Checkout Modal**: Responsive `max-h-[92vh]` payment dialog with pinned header/footer so Cash, KHQR, and Card tabs fit cleanly on all laptop and tablet viewports.
 
 ### 4. 📦 Stock & Catalog Management
 * **Inventory Tracking**: Stock counters decrement automatically on completed checkouts with low-stock alerts.
-* **Media Uploads**: Built-in multi-storage engine supporting **AWS S3** and **Cloudinary** for high-resolution product imagery.
+* **AWS S3 Media Uploads (with Local Fallback)**: Uploads product imagery directly to **AWS S3** (`/api/files/upload-s3`) using lazy-initialized `S3Client` credentials before persisting metadata in MongoDB, with automatic fallback to local `/uploads` storage (`/api/files/upload`) when S3 is unavailable.
 
-### 5. 🌍 Internationalization (i18n) & UI Customization
+### 5. 🌍 Internationalization (i18n), Settings UX & Theme Customization
 * **Bilingual Support**: Instant reactive switching between **Khmer (ភាសាខ្មែរ 🇰🇭)** and **English (US 🇺🇸)**.
-* **Dark / Light Theme**: Ergonomically crafted with Tailwind CSS for low-light retail counters and bright store environments.
+* **Two-Column Store Settings**: Side-by-side settings workspace with a left vertical navigation bar (**Store Profile**, **Currency & Regional Settings**, **Client KHQR Payment Account**, **Thermal Receipt**, **Merchant Security PIN**, and **Appearance & POS Theme**) and a **Technical Support Footer** with direct **Phone** and **Telegram** links.
+* **Dark / Light Theme**: Ergonomically crafted with Tailwind CSS v4 — featuring a high-contrast Dark Mode for low-light counters and a glare-free matte slate Light Mode (`#eef2f6` canvas, `#f8fafc` panels).
+* **Autofill & Modal Isolation**: Switch Role PIN inputs use `one-time-code` masking to prevent browser password managers from autofilling the product search bar, and global barcode scanner listeners automatically pause while any `[role="dialog"]` modal is open.
 
 ---
 
@@ -181,9 +185,9 @@ sequenceDiagram
 | **Backend Runtime** | **Node.js 20+ / Express 5** | Non-blocking asynchronous I/O with native promise error propagation, ideal for high-concurrency order processing and polling. |
 | **Database** | **MongoDB Atlas + Mongoose 9** | Flexible document modeling for dynamic product catalogs, variable receipt structures, and embedded transaction line items. |
 | **Security & Auth** | **JWT + Passport.js + Bcrypt** | Short-lived in-memory Access Tokens + HTTP-only rotation Refresh Cookies. Social OAuth 2.0 (Google, Facebook, GitHub) for unified SSO. |
-| **Payments** | **Bakong KHQR Bridge** | Standardized QR payment processing connecting directly with Cambodia’s unified payment switch. |
+| **Payments** | **EMVCo KHQR + `qrcode`** | Native EMVCo TLV + CRC-16/CCITT-FALSE payload builder with Level H error correction, dynamic Tag 99 timestamps, and dual USD/KHR account routing. |
 | **Hardware** | **Node.js Socket & File Watcher** | Low-latency local daemon bridge enabling seamless barcode ingestion from external handheld laser guns and phone scanners. |
-| **Cloud Assets** | **AWS S3 SDK & Cloudinary** | Scalable object storage offloading image processing and serving from the main compute instance. |
+| **Cloud Assets** | **AWS S3 SDK (`@aws-sdk/client-s3`)** | Scalable object storage offloading product image uploads to S3 with automatic local disk fallback. |
 
 ---
 
@@ -198,7 +202,7 @@ SystemPOS/
 │   │   ├── middlewares/              # JWT auth guards, Role authorization, Multer, Passport
 │   │   ├── models/                   # Mongoose schemas (User, Product, Order, Settings, File)
 │   │   ├── routes/                   # Modular Express routers (/auth, /products, /orders, /khqr, /settings)
-│   │   ├── utils/                    # Token generation, currency helpers, seed fixtures
+│   │   ├── utils/                    # Token generation, EMVCo KHQR generator, seed fixtures
 │   │   └── index.js                  # Express application bootstrapping & CORS/cookie configuration
 │   ├── package.json
 │   └── .env.example                  # Documented backend environment configuration
@@ -289,9 +293,11 @@ GOOGLE_CLIENT_SECRET=your_google_client_secret
 FACEBOOK_APP_ID=your_facebook_app_id
 FACEBOOK_APP_SECRET=your_facebook_app_secret
 
-# Optional: Bakong KHQR Payment Integration
-KHQR_API_KEY=your_khqr_api_key
-KHQR_BAKONG_ACCOUNT=your_merchant_account@bakong
+# Optional: AWS S3 Product Image Uploads
+AWS_S3_BUCKET=your_s3_bucket_name
+AWS_ACCESS_KEY_ID=your_aws_access_key
+AWS_SECRET_ACCESS_KEY=your_aws_secret_key
+AWS_REGION=ap-southeast-2
 ```
 
 ---

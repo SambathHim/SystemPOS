@@ -204,7 +204,7 @@ function formatPrice(val) {
         <LanguageToggle variant="pill" />
 
         <button @click="openAddModal"
-          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-semibold text-sm shadow-lg shadow-sky-600/25 transition">
+          class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-600/25 transition">
           <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
@@ -221,7 +221,7 @@ function formatPrice(val) {
           <p class="text-xs text-gray-400 font-medium">{{ currentLocale === 'km' ? 'ចំនួនមុខទំនិញសរុប' : 'Total Products' }}</p>
           <p class="text-2xl font-black text-white mt-1">{{ posState.products.length }}</p>
         </div>
-        <div class="h-10 w-10 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center">
+        <div class="h-10 w-10 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center">
           <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round"
               d="m20.25 7.5-.625 10.632a2.25 2.25 0 0 1-2.247 2.118H6.622a2.25 2.25 0 0 1-2.247-2.118L3.75 7.5M10 11.25h4M3.375 7.5h17.25c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125H3.375c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125Z" />
@@ -270,12 +270,12 @@ function formatPrice(val) {
             </svg>
           </div>
           <input v-model="searchQuery" type="text" :placeholder="t('products.searchPlaceholder')"
-            class="w-full rounded-xl bg-gray-800 pl-9 pr-4 py-2 text-sm text-white placeholder-gray-400 ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+            class="w-full rounded-xl bg-gray-800 pl-9 pr-4 py-2 text-sm text-white placeholder-gray-400 ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
         </div>
 
         <!-- Category Dropdown -->
         <select v-model="selectedCategory"
-          class="rounded-xl bg-gray-800 px-3 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none">
+          class="rounded-xl bg-gray-800 px-3 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none">
           <option value="All">{{ t('register.allCategories') }}</option>
           <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
         </select>
@@ -283,7 +283,7 @@ function formatPrice(val) {
 
       <!-- Low Stock Toggle -->
       <label class="flex items-center gap-2 cursor-pointer select-none text-xs text-gray-300">
-        <input type="checkbox" v-model="filterLowStock" class="rounded bg-gray-800 border-white/20 text-sky-600 focus:ring-sky-500" />
+        <input type="checkbox" v-model="filterLowStock" class="rounded bg-gray-800 border-white/20 text-emerald-600 focus:ring-emerald-500" />
         <span>{{ currentLocale === 'km' ? 'បង្ហាញទំនិញជិតអស់ពីស្តុក (≤ 10)' : 'Show Low Stock (≤ 10)' }}</span>
       </label>
     </div>
@@ -421,7 +421,7 @@ function formatPrice(val) {
           <div>
             <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('products.productName') }} *</label>
             <input v-model="formData.name" type="text" required placeholder="e.g. Energy Drink 250ml"
-              class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+              class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
 
           <!-- Category Selection -->
@@ -429,14 +429,14 @@ function formatPrice(val) {
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('products.category') }}</label>
               <select v-model="formData.category"
-                class="w-full rounded-xl bg-gray-800 px-3 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none">
+                class="w-full rounded-xl bg-gray-800 px-3 py-2 text-sm text-white ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none">
                 <option v-for="cat in categories" :key="cat" :value="cat">{{ cat }}</option>
               </select>
             </div>
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ currentLocale === 'km' ? 'ឬប្រភេទថ្មី' : 'Or New Category' }}</label>
               <input v-model="formData.newCategory" type="text" placeholder="e.g. Frozen Foods"
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
           </div>
 
@@ -445,17 +445,17 @@ function formatPrice(val) {
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('products.sellingPrice') }} ($) *</label>
               <input v-model="formData.price" type="number" step="0.01" min="0" required placeholder="0.00"
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white font-bold text-sky-400 placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white font-bold text-emerald-400 placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('products.costPrice') }} ($)</label>
               <input v-model="formData.cost" type="number" step="0.01" min="0" placeholder="0.00"
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
             <div>
               <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('products.stockLevel') }} *</label>
               <input v-model="formData.stock" type="number" min="0" required placeholder="0"
-                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
             </div>
           </div>
 
@@ -463,7 +463,7 @@ function formatPrice(val) {
           <div>
             <label class="block text-xs font-medium text-gray-300 mb-1">{{ t('products.barcode') }} / SKU</label>
             <input v-model="formData.barcode" type="text" placeholder="e.g. 8850024101124"
-              class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white font-mono placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+              class="w-full rounded-xl bg-gray-800 px-3.5 py-2 text-sm text-white font-mono placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>
 
           <!-- Product Image Customization -->
@@ -474,15 +474,15 @@ function formatPrice(val) {
               <div class="flex rounded-lg bg-gray-800 p-0.5 text-[11px] ring-1 ring-white/10">
                 <button type="button" @click="imageInputMode = 'upload'" :class="[
                   'px-2 py-0.5 rounded-md font-medium transition',
-                  imageInputMode === 'upload' ? 'bg-sky-600 text-white' : 'text-gray-400 hover:text-white'
+                  imageInputMode === 'upload' ? 'bg-emerald-600 text-white' : 'text-gray-400 hover:text-white'
                 ]">{{ currentLocale === 'km' ? 'ផ្ទុកឡើង' : 'Upload' }}</button>
                 <button type="button" @click="imageInputMode = 'url'" :class="[
                   'px-2 py-0.5 rounded-md font-medium transition',
-                  imageInputMode === 'url' ? 'bg-sky-600 text-white' : 'text-gray-400 hover:text-white'
+                  imageInputMode === 'url' ? 'bg-emerald-600 text-white' : 'text-gray-400 hover:text-white'
                 ]">URL</button>
                 <button type="button" @click="imageInputMode = 'presets'" :class="[
                   'px-2 py-0.5 rounded-md font-medium transition',
-                  imageInputMode === 'presets' ? 'bg-sky-600 text-white' : 'text-gray-400 hover:text-white'
+                  imageInputMode === 'presets' ? 'bg-emerald-600 text-white' : 'text-gray-400 hover:text-white'
                 ]">{{ currentLocale === 'km' ? 'គំរូស្រាប់' : 'Presets' }}</button>
               </div>
             </div>
@@ -500,7 +500,7 @@ function formatPrice(val) {
               <div v-if="imageInputMode === 'upload'" class="flex-1 space-y-1">
                 <label class="block text-[11px] text-gray-400">{{ currentLocale === 'km' ? 'ជ្រើសរើសរូបភាពពីឧបករណ៍របស់អ្នក:' : 'Choose photo from your device:' }}</label>
                 <input type="file" accept="image/*" @change="handleFileUpload"
-                  class="block w-full text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-sky-600 file:text-white hover:file:bg-sky-500 file:cursor-pointer" />
+                  class="block w-full text-xs text-gray-400 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-emerald-600 file:text-white hover:file:bg-emerald-500 file:cursor-pointer" />
                 <p class="text-[10px] text-gray-500">{{ currentLocale === 'km' ? 'រក្សាទុកក្នុងអង្គចងចាំកម្មវិធីរុករករបស់អ្នក។' : 'Saved directly to your browser memory.' }}</p>
               </div>
 
@@ -508,7 +508,7 @@ function formatPrice(val) {
               <div v-else-if="imageInputMode === 'url'" class="flex-1 space-y-1">
                 <label class="block text-[11px] text-gray-400">{{ currentLocale === 'km' ? 'បិទភ្ជាប់តំណរូបភាព (URL):' : 'Paste direct image URL:' }}</label>
                 <input v-model="formData.image" type="url" placeholder="https://example.com/product.jpg"
-                  class="w-full rounded-xl bg-gray-800 px-3 py-1.5 text-xs text-white placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-sky-500 outline-none" />
+                  class="w-full rounded-xl bg-gray-800 px-3 py-1.5 text-xs text-white placeholder-gray-500 ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
               </div>
 
               <!-- Mode 3: Mart Presets -->
@@ -517,7 +517,7 @@ function formatPrice(val) {
                 <div class="flex gap-2">
                   <button v-for="preset in PRESET_IMAGES" :key="preset.label" type="button"
                     @click="formData.image = preset.url"
-                    class="h-10 w-10 rounded-lg overflow-hidden border border-white/10 hover:border-sky-500 shrink-0 transition"
+                    class="h-10 w-10 rounded-lg overflow-hidden border border-white/10 hover:border-emerald-500 shrink-0 transition"
                     :title="preset.label">
                     <img :src="preset.url" :alt="preset.label" class="w-full h-full object-cover" />
                   </button>
@@ -533,7 +533,7 @@ function formatPrice(val) {
               {{ t('common.cancel') }}
             </button>
             <button type="submit"
-              class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:bg-sky-700 text-white font-semibold text-xs shadow-lg shadow-sky-600/25 transition">
+              class="px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs shadow-lg shadow-emerald-600/25 transition">
               {{ showAddModal ? t('common.save') : t('common.edit') }}
             </button>
           </div>

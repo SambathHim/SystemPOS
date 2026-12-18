@@ -24,7 +24,7 @@ const props = defineProps({
     :class="[
       isDark 
         ? 'hover:bg-amber-500/10 hover:text-amber-300' 
-        : 'hover:bg-sky-500/10 hover:text-sky-600'
+        : 'hover:bg-emerald-500/10 hover:text-emerald-600'
     ]"
   >
     <svg
@@ -44,7 +44,7 @@ const props = defineProps({
 
     <svg
       v-else
-      class="h-5 w-5 text-sky-600 transition-transform duration-300 group-hover:-rotate-12"
+      class="h-5 w-5 text-emerald-600 transition-transform duration-300 group-hover:-rotate-12"
       fill="none"
       viewBox="0 0 24 24"
       stroke-width="2"
@@ -90,11 +90,11 @@ const props = defineProps({
       class="flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-medium transition duration-150"
       :class="[
         isDark 
-          ? 'bg-sky-600 text-white shadow-sm font-semibold' 
+          ? 'bg-emerald-600 text-white shadow-sm font-semibold' 
           : 'text-slate-600 hover:text-slate-900'
       ]"
     >
-      <svg class="h-3.5 w-3.5 text-sky-200" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+      <svg class="h-3.5 w-3.5 text-emerald-200" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
         <path stroke-linecap="round" stroke-linejoin="round"
           d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
       </svg>
@@ -109,7 +109,7 @@ const props = defineProps({
       class="p-4 rounded-2xl border text-left transition flex items-start gap-3.5"
       :class="[
         !isDark
-          ? 'bg-sky-50/80 border-sky-500 ring-2 ring-sky-500/20 shadow-md'
+          ? 'bg-emerald-50/80 border-emerald-500 ring-2 ring-emerald-500/20 shadow-md'
           : 'bg-gray-800/60 border-white/10 hover:border-white/20'
       ]"
     >
@@ -122,7 +122,7 @@ const props = defineProps({
       <div class="flex-1">
         <div class="flex items-center justify-between">
           <h4 class="text-sm font-bold" :class="!isDark ? 'text-slate-900' : 'text-white'">{{ currentLocale === 'km' ? 'ផ្ទៃពណ៌ភ្លឺ (Light)' : 'Light Mode' }}</h4>
-          <span v-if="!isDark" class="h-2 w-2 rounded-full bg-sky-600"></span>
+          <span v-if="!isDark" class="h-2 w-2 rounded-full bg-emerald-600"></span>
         </div>
         <p class="text-xs mt-1" :class="!isDark ? 'text-slate-600' : 'text-gray-400'">
           {{ currentLocale === 'km' ? 'ផ្ទៃពណ៌ភ្លឺងាយស្រួលមើលក្នុងបរិយាកាសពន្លឺថ្ងៃ និងអក្សរច្បាស់។' : 'Crisp high-contrast daylight theme with bright cards and clean typography.' }}
@@ -136,11 +136,11 @@ const props = defineProps({
       class="p-4 rounded-2xl border text-left transition flex items-start gap-3.5"
       :class="[
         isDark
-          ? 'bg-sky-600/15 border-sky-500 ring-2 ring-sky-500/20 shadow-md'
+          ? 'bg-emerald-600/15 border-emerald-500 ring-2 ring-emerald-500/20 shadow-md'
           : 'bg-white border-slate-200 hover:border-slate-300'
       ]"
     >
-      <div class="h-10 w-10 rounded-xl bg-sky-500/15 text-sky-400 border border-sky-500/30 flex items-center justify-center shrink-0">
+      <div class="h-10 w-10 rounded-xl bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 flex items-center justify-center shrink-0">
         <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round"
             d="M21.752 15.002A9.72 9.72 0 0 1 18 15.75c-5.385 0-9.75-4.365-9.75-9.75 0-1.33.266-2.597.748-3.752A9.753 9.753 0 0 0 3 11.25C3 16.635 7.365 21 12.75 21a9.753 9.753 0 0 0 9.002-5.998Z" />
@@ -149,7 +149,7 @@ const props = defineProps({
       <div class="flex-1">
         <div class="flex items-center justify-between">
           <h4 class="text-sm font-bold" :class="isDark ? 'text-white' : 'text-slate-900'">{{ currentLocale === 'km' ? 'ផ្ទៃពណ៌ងងឹត (Dark)' : 'Dark Mode' }}</h4>
-          <span v-if="isDark" class="h-2 w-2 rounded-full bg-sky-500"></span>
+          <span v-if="isDark" class="h-2 w-2 rounded-full bg-emerald-500"></span>
         </div>
         <p class="text-xs mt-1" :class="isDark ? 'text-gray-400' : 'text-slate-600'">
           {{ currentLocale === 'km' ? 'ផ្ទៃពណ៌ងងឹតជួយកាត់បន្ថយភាពនឿយហត់ភ្នែក និងស័ក្តិសមពេលយប់។' : 'Relaxed dark interface for low-light environments, reducing eye fatigue during long shifts.' }}

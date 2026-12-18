@@ -7,6 +7,7 @@ import { posService } from '@/utils/posStorage';
 import ThemeToggle from '@/components/ThemeToggle.vue';
 import LanguageToggle from '@/components/LanguageToggle.vue';
 import { currentLocale } from '@/utils/i18n';
+import loginBg from '@/assets/login-bg.jpg';
 
 const email = ref('');
 const password = ref('');
@@ -88,30 +89,42 @@ function handleSignUp() {
 </script>
 
 <template>
-  <div class="min-h-screen bg-gray-800 flex flex-col justify-center px-6 py-12 lg:px-8 relative">
-    <div class="absolute top-4 right-4 sm:top-6 sm:right-6 z-10 flex items-center gap-2">
+  <div class="login-page relative min-h-screen bg-slate-950 flex flex-col justify-center px-6 py-12 lg:px-8 overflow-hidden">
+    <!-- Supermarket Background Image + Dark Scrim Overlay -->
+    <div
+      class="absolute inset-0 bg-cover bg-center scale-105"
+      :style="{ backgroundImage: `url(${loginBg})` }"
+      aria-hidden="true"
+    ></div>
+    <div
+      class="absolute inset-0 bg-gradient-to-br from-slate-950/85 via-slate-900/75 to-emerald-950/85 backdrop-blur-[2px]"
+      aria-hidden="true"
+    ></div>
+
+    <div class="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-2">
       <LanguageToggle variant="pill" />
       <ThemeToggle variant="icon" />
     </div>
+
     <!-- Logo + Heading -->
-    <div class="sm:mx-auto sm:w-full sm:max-w-sm">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-sky-600 shadow-lg shadow-sky-600/25">
+    <div class="relative z-10 sm:mx-auto sm:w-full sm:max-w-sm">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-900/50 ring-1 ring-white/20">
         <svg class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round"
             d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
         </svg>
       </div>
-      <h2 class="mt-6 text-center text-2xl font-bold tracking-tight text-white">
+      <h2 class="mt-5 text-center text-2xl font-bold tracking-tight text-slate-100 drop-shadow">
         {{ currentLocale === 'km' ? 'ចូលទៅកាន់គណនីរបស់អ្នក' : 'Sign in to your account' }}
       </h2>
-      <p class="mt-2 text-center text-sm text-gray-400">
+      <p class="mt-1.5 text-center text-sm text-slate-300">
         {{ currentLocale === 'km' ? 'សូមស្វាគមន៍មកវិញ! សូមបញ្ចូលព័ត៌មានរបស់អ្នក។' : 'Welcome back! Please enter your details.' }}
       </p>
     </div>
 
     <!-- Card -->
-    <div class="mt-8 sm:mx-auto sm:w-full sm:max-w-sm">
-      <div class="bg-gray-900 px-6 py-8 rounded-2xl shadow-xl ring-1 ring-white/10">
+    <div class="relative z-10 mt-7 sm:mx-auto sm:w-full sm:max-w-sm">
+      <div class="login-card bg-slate-950/80 backdrop-blur-xl px-6 py-8 rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/15">
 
         <!-- Registration Success Notification -->
         <div v-if="route.query.registered"
@@ -138,18 +151,18 @@ function handleSignUp() {
         <!-- Email / Password Form -->
         <form class="space-y-5" @submit.prevent="handleEmailLogin">
           <div>
-            <label for="email" class="block text-sm font-medium text-gray-300">{{ currentLocale === 'km' ? 'អាសយដ្ឋានអ៊ីមែល' : 'Email address' }}</label>
+            <label for="email" class="block text-sm font-medium text-slate-200">{{ currentLocale === 'km' ? 'អាសយដ្ឋានអ៊ីមែល' : 'Email address' }}</label>
             <div class="mt-1.5">
               <input id="email" v-model="email" type="email" name="email" required autocomplete="email"
                 placeholder="you@example.com"
-                class="block w-full rounded-lg bg-gray-800 px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-sky-500 outline-none transition" />
+                class="login-input block w-full rounded-lg bg-slate-900/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 ring-1 ring-inset ring-white/15 focus:ring-2 focus:ring-inset focus:ring-emerald-500 outline-none transition" />
             </div>
           </div>
 
           <div>
             <div class="flex items-center justify-between">
-              <label for="password" class="block text-sm font-medium text-gray-300">{{ currentLocale === 'km' ? 'ពាក្យសម្ងាត់' : 'Password' }}</label>
-              <button type="button" class="text-sm font-medium text-sky-400 hover:text-sky-300 transition"
+              <label for="password" class="block text-sm font-medium text-slate-200">{{ currentLocale === 'km' ? 'ពាក្យសម្ងាត់' : 'Password' }}</label>
+              <button type="button" class="text-sm font-medium text-emerald-400 hover:text-emerald-300 transition"
                 @click="handleForgotPassword">
                 Forgot password?
               </button>
@@ -157,12 +170,12 @@ function handleSignUp() {
             <div class="mt-1.5">
               <input id="password" v-model="password" type="password" name="password" required
                 autocomplete="current-password" placeholder="••••••••"
-                class="block w-full rounded-lg bg-gray-800 px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-sky-500 outline-none transition" />
+                class="login-input block w-full rounded-lg bg-slate-900/90 px-3.5 py-2.5 text-sm text-slate-100 placeholder:text-slate-400 ring-1 ring-inset ring-white/15 focus:ring-2 focus:ring-inset focus:ring-emerald-500 outline-none transition" />
             </div>
           </div>
 
           <button type="submit" :disabled="isLoading"
-            class="mt-1 flex w-full justify-center items-center gap-2 rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-500 active:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 transition shadow-sky-600/25">
+            class="mt-1 flex w-full justify-center items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-950/50 hover:from-emerald-500 hover:to-teal-500 active:from-emerald-700 active:to-teal-700 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 transition">
             <svg v-if="isLoading" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
@@ -174,10 +187,10 @@ function handleSignUp() {
         <!-- Divider -->
         <div class="relative mt-6">
           <div class="absolute inset-0 flex items-center" aria-hidden="true">
-            <div class="w-full border-t border-white/10"></div>
+            <div class="w-full border-t border-white/15"></div>
           </div>
           <div class="relative flex justify-center text-sm">
-            <span class="bg-gray-900 px-3 text-gray-400">Or continue with</span>
+            <span class="bg-slate-950/90 px-3 text-slate-300 rounded-full">Or continue with</span>
           </div>
         </div>
 
@@ -185,7 +198,7 @@ function handleSignUp() {
         <div class="mt-5 grid grid-cols-2 gap-3">
           <!-- Google -->
           <a :href="`${API_URL}/auth/google`"
-            class="flex w-full items-center justify-center gap-2.5 rounded-lg bg-gray-800 px-4 py-2.5 text-sm font-medium text-gray-200 ring-1 ring-inset ring-white/10 hover:bg-gray-700 active:bg-gray-600 transition">
+            class="flex w-full items-center justify-center gap-2.5 rounded-lg bg-slate-900/90 px-4 py-2.5 text-sm font-medium text-slate-100 ring-1 ring-inset ring-white/15 hover:bg-slate-800 active:bg-slate-700 transition">
             <svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
               <path
                 d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
@@ -205,7 +218,7 @@ function handleSignUp() {
 
           <!-- Facebook -->
           <button type="button"
-            class="flex w-full items-center justify-center gap-2.5 rounded-lg bg-gray-800 px-4 py-2.5 text-sm font-medium text-gray-200 ring-1 ring-inset ring-white/10 hover:bg-gray-700 active:bg-gray-600 transition"
+            class="flex w-full items-center justify-center gap-2.5 rounded-lg bg-slate-900/90 px-4 py-2.5 text-sm font-medium text-slate-100 ring-1 ring-inset ring-white/15 hover:bg-slate-800 active:bg-slate-700 transition"
             @click="handleFacebookLogin">
             <svg class="h-4 w-4 shrink-0 fill-[#1877F2]" viewBox="0 0 24 24" aria-hidden="true">
               <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
@@ -215,9 +228,9 @@ function handleSignUp() {
         </div>
 
         <!-- Sign up link -->
-        <p class="mt-6 text-center text-sm text-gray-400">
+        <p class="mt-6 text-center text-sm text-slate-300">
           {{ currentLocale === 'km' ? 'មិនទាន់មានគណនីមែនទេ?' : "Don't have an account?" }}
-          <button type="button" class="font-semibold text-sky-400 hover:text-sky-300 transition"
+          <button type="button" class="font-semibold text-emerald-400 hover:text-emerald-300 transition"
             @click="handleSignUp">
             {{ currentLocale === 'km' ? 'ចុះឈ្មោះ' : 'Sign up' }}
           </button>
@@ -227,3 +240,21 @@ function handleSignUp() {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* Keep the login card & inputs cohesive against the dark supermarket backdrop even in Light Mode */
+.login-page :deep(.login-input) {
+  background-color: rgba(15, 23, 42, 0.88) !important;
+  color: #f1f5f9 !important;
+  border-color: rgba(255, 255, 255, 0.15) !important;
+}
+
+.login-page :deep(.login-input::placeholder) {
+  color: #94a3b8 !important;
+}
+
+.login-page :deep(.login-input:focus) {
+  border-color: #10b981 !important;
+  box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+}
+</style>

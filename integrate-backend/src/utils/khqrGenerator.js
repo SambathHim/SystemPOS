@@ -1,5 +1,9 @@
 import crypto from 'crypto';
+import { createRequire } from 'module';
 import QRCode from 'qrcode';
+
+const require = createRequire(import.meta.url);
+const { BakongKHQR, IndividualInfo, MerchantInfo, khqrData } = require('bakong-khqr');
 
 export function calculateCRC16(data) {
     let crc = 0xFFFF;
@@ -37,41 +41,115 @@ export function generateBakongKHQRPayload({
     currency = 'USD', // 'USD' or 'KHR'
     orderId = ''
 }) {
+    const cleanAccount = String(bakongAccount || '').trim();
+    const digitsOnly = cleanAccount.replace(/\D/g, '');
+    const isABA = (acquiringBank || '').toUpperCase() === 'ABA' || cleanAccount.toLowerCase().includes('aba');
+    const isAbaMerchantId = isABA && digitsOnly.length > 9 && digitsOnly === cleanAccount;
+    const isKHR = String(currency).toUpperCase() === 'KHR' || currency === '៛';
+    const numAmount = parseFloat(amount) || 0;
+    const finalAmount = isKHR ? Math.round(numAmount) : parseFloat(numAmount.toFixed(2));
+    const cleanMerchantName = (merchantName || 'POS Store').replace(/[^\w\s.-]/g, '').trim().slice(0, 25) || 'POS Store';
+    const cleanCity = (merchantCity || 'Phnom Penh').replace(/[^\w\s.-]/g, '').trim().slice(0, 15) || 'Phnom Penh';
+    const cleanBill = orderId ? String(orderId).replace(/[^\w-]/g, '').slice(0, 25) : undefined;
+    const expirationTimestamp = Date.now() + (15 * 60 * 1000);
+
+    // 1. Try Official National Bank of Cambodia bakong-khqr SDK first
+    try {
+        const sdk = new BakongKHQR();
+        const optionalData = {
+            currency: isKHR ? khqrData.currency.khr : khqrData.currency.usd,
+            amount: finalAmount,
+            expirationTimestamp
+        };
+        if (cleanBill) optionalData.billNumber = cleanBill;
+
+        let sdkResult = null;
+        if (isAbaMerchantId) {
+            const info = new MerchantInfo(
+                'abaakhppxxx@abaa',
+                cleanMerchantName,
+                cleanCity,
+                digitsOnly,
+                'ABA Bank',
+                optionalData
+            );
+            sdkResult = sdk.generateMerchant(info);
+        } else if (isABA && digitsOnly.length >= 9) {
+            const abaAccountNum = digitsOnly.slice(-9);
+            const info = new IndividualInfo(
+                'abaakhppxxx@abaa',
+                cleanMerchantName,
+                cleanCity,
+                {
+                    ...optionalData,
+                    accountInformation: abaAccountNum,
+                    acquiringBank: 'ABA Bank'
+                }
+            );
+            sdkResult = sdk.generateIndividual(info);
+        } else if (cleanAccount.includes('@')) {
+            const info = new IndividualInfo(
+                cleanAccount.toLowerCase(),
+                cleanMerchantName,
+                cleanCity,
+                optionalData
+            );
+            sdkResult = sdk.generateIndividual(info);
+        }
+
+        if (sdkResult?.status?.code === 0 && sdkResult?.data?.qr) {
+            return {
+                qr: sdkResult.data.qr,
+                md5: sdkResult.data.md5,
+                amount: finalAmount,
+                currency: isKHR ? 'KHR' : 'USD',
+                merchantName: cleanMerchantName,
+                merchantCity: cleanCity,
+                orderId
+            };
+        }
+    } catch (sdkErr) {
+        console.warn('bakong-khqr SDK fallback triggered:', sdkErr.message);
+    }
+
+    // 2. Fallback: Direct EMVCo Dynamic KHQR payload builder
     // 00: Payload Format Indicator (01)
     let payload = formatTLV('00', '01');
 
     // 01: Point of Initiation Method -> '12' = Dynamic QR (Fixed exact amount)
     payload += formatTLV('01', '12');
 
-    // 29: Merchant Account Information (Bakong Individual / Solo Merchant Standard)
+    // 29 / 30: Merchant Account Information
+    // - Tag 30: Corporate / ABA Merchant ID (> 9 digits, e.g. 15-digit 126112718255570)
+    // - Tag 29: Individual / 9-digit ABA account or standard Bakong ID (username@bank)
     let bakongInfo = '';
-    const cleanAccount = String(bakongAccount || '').trim();
-    const digitsOnly = cleanAccount.replace(/\D/g, '');
-    const isABA = (acquiringBank || '').toUpperCase() === 'ABA' || cleanAccount.toLowerCase().includes('aba');
 
-    // If it's ABA Bank (uses standard routing: 00: abaakhppxxx@abaa, 01: 9-digit account, 02: ABA Bank)
-    if (isABA && digitsOnly.length >= 9) {
+    if (isAbaMerchantId) {
+        bakongInfo = formatTLV('00', 'abaakhppxxx@abaa') +
+                     formatTLV('01', digitsOnly) +
+                     formatTLV('02', 'ABA Bank');
+        payload += formatTLV('30', bakongInfo);
+    } else if (isABA && digitsOnly.length >= 9) {
         const abaAccountNum = digitsOnly.slice(-9); // Extract 9-digit ABA account (e.g. 005180786)
         bakongInfo = formatTLV('00', 'abaakhppxxx@abaa') +
                      formatTLV('01', abaAccountNum) +
                      formatTLV('02', 'ABA Bank');
+        payload += formatTLV('29', bakongInfo);
     } else {
         // Standard Bakong ID format (e.g. username@bakong)
         bakongInfo = formatTLV('00', cleanAccount.toLowerCase());
+        payload += formatTLV('29', bakongInfo);
     }
-    payload += formatTLV('29', bakongInfo);
 
-    // 52: Merchant Category Code (0000 for individual accounts; 5999 for retail)
-    const mcc = isABA ? '0000' : '5999';
+    // 52: Merchant Category Code (5999 = standard retail / Bakong default; 0000 is rejected on live switches)
+    const mcc = '5999';
     payload += formatTLV('52', mcc);
 
     // 53: Transaction Currency: 840 = USD, 116 = KHR
-    const isKHR = String(currency).toUpperCase() === 'KHR' || currency === '៛';
     const currencyCode = isKHR ? '116' : '840';
     payload += formatTLV('53', currencyCode);
 
     // 54: Transaction Amount (exact amount)
-    const numAmount = parseFloat(amount) || 0;
     const amountStr = isKHR ? String(Math.round(numAmount)) : numAmount.toFixed(2);
     payload += formatTLV('54', amountStr);
 
@@ -79,19 +157,14 @@ export function generateBakongKHQRPayload({
     payload += formatTLV('58', 'KH');
 
     // 59: Merchant Name (Cleaned, max 25 chars)
-    const cleanMerchantName = (merchantName || 'POS Store').replace(/[^\w\s.-]/g, '').trim().slice(0, 25) || 'POS Store';
     payload += formatTLV('59', cleanMerchantName);
 
     // 60: Merchant City (Cleaned, max 15 chars)
-    const cleanCity = (merchantCity || 'Phnom Penh').replace(/[^\w\s.-]/g, '').trim().slice(0, 15) || 'Phnom Penh';
     payload += formatTLV('60', cleanCity);
 
-    // 62: Additional Data Field Template (Only for non-P2P corporate merchants)
-    if (!isABA && orderId) {
-        const cleanBill = String(orderId).replace(/[^\w-]/g, '').slice(0, 25);
-        if (cleanBill) {
-            payload += formatTLV('62', formatTLV('01', cleanBill));
-        }
+    // 62: Additional Data Field Template (for corporate merchants / non-P2P)
+    if ((isAbaMerchantId || !isABA) && cleanBill) {
+        payload += formatTLV('62', formatTLV('01', cleanBill));
     }
 
     // 99: Bakong National Switch Timestamp & Expiration Container (Mandatory for Dynamic KHQR in ABA & NBC apps)

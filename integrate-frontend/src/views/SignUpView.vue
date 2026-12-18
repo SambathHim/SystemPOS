@@ -124,7 +124,7 @@ function handleSignIn() {
       <ThemeToggle variant="icon" />
     </div>
     <div class="sm:mx-auto sm:w-full sm:max-w-sm">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-sky-600 shadow-lg shadow-sky-600/25">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 shadow-lg shadow-emerald-600/25">
         <svg class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round"
             d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.765Z" />
@@ -157,7 +157,7 @@ function handleSignIn() {
             <div class="mt-1.5">
               <input id="name" v-model="name" type="text" name="name" required autocomplete="name"
                 placeholder="John Doe"
-                class="block w-full rounded-lg bg-gray-800 px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-sky-500 outline-none transition" />
+                class="block w-full rounded-lg bg-gray-800 px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-emerald-500 outline-none transition" />
             </div>
           </div>
 
@@ -166,7 +166,7 @@ function handleSignIn() {
             <div class="mt-1.5">
               <input id="email" v-model="email" type="email" name="email" required autocomplete="email"
                 placeholder="you@example.com"
-                class="block w-full rounded-lg bg-gray-800 px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-sky-500 outline-none transition" />
+                class="block w-full rounded-lg bg-gray-800 px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-emerald-500 outline-none transition" />
             </div>
           </div>
 
@@ -175,7 +175,7 @@ function handleSignIn() {
             <div class="mt-1.5">
               <input id="password" v-model="password" type="password" name="password" required
                 autocomplete="new-password" placeholder="••••••••"
-                class="block w-full rounded-lg bg-gray-800 px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-sky-500 outline-none transition" />
+                class="block w-full rounded-lg bg-gray-800 px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-emerald-500 outline-none transition" />
             </div>
           </div>
 
@@ -184,7 +184,7 @@ function handleSignIn() {
             <div class="mt-1.5">
               <input id="confirmPassword" v-model="confirmPassword" type="password" name="confirmPassword" required
                 autocomplete="new-password" placeholder="••••••••"
-                class="block w-full rounded-lg bg-gray-800 px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-sky-500 outline-none transition" />
+                class="block w-full rounded-lg bg-gray-800 px-3.5 py-2.5 text-sm text-white placeholder:text-gray-500 ring-1 ring-inset ring-white/10 focus:ring-2 focus:ring-inset focus:ring-emerald-500 outline-none transition" />
             </div>
           </div>
 
@@ -217,7 +217,7 @@ function handleSignIn() {
           </div>
 
           <button type="submit" :disabled="isLoading"
-            class="mt-2 flex w-full items-center justify-center rounded-lg bg-sky-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-sky-500 active:bg-sky-700 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-500 transition shadow-sky-600/25">
+            class="mt-2 flex w-full items-center justify-center rounded-lg bg-emerald-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 transition shadow-emerald-600/25">
             <svg v-if="isLoading" class="animate-spin -ml-1 mr-2 h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor"
@@ -270,7 +270,7 @@ function handleSignIn() {
 
         <p class="mt-6 text-center text-sm text-gray-400">
           {{ currentLocale === 'km' ? 'មានគណនីរួចហើយមែនទេ?' : 'Already have an account?' }}
-          <button type="button" class="font-semibold text-sky-400 hover:text-sky-300 transition"
+          <button type="button" class="font-semibold text-emerald-400 hover:text-emerald-300 transition"
             @click="handleSignIn">
             {{ currentLocale === 'km' ? 'ចូលប្រើប្រាស់' : 'Sign in' }}
           </button>
