@@ -7,6 +7,7 @@ import { posService } from '@/utils/posStorage'
 import ThemeToggle from '@/components/ThemeToggle.vue'
 import LanguageToggle from '@/components/LanguageToggle.vue'
 import { currentLocale } from '@/utils/i18n'
+import brandLogo from '@/assets/logo.png'
 
 const router = useRouter()
 const API_URL = getApiBaseUrl()
@@ -124,11 +125,8 @@ function handleSignIn() {
       <ThemeToggle variant="icon" />
     </div>
     <div class="sm:mx-auto sm:w-full sm:max-w-sm">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-600 shadow-lg shadow-emerald-600/25">
-        <svg class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M18 7.5v3m0 0v3m0-3h3m-3 0h-3m-2.25-4.125a3.375 3.375 0 1 1-6.75 0 3.375 3.375 0 0 1 6.75 0ZM3 19.235v-.11a6.375 6.375 0 0 1 12.75 0v.109A12.318 12.318 0 0 1 9.374 21c-2.331 0-4.512-.645-6.374-1.765Z" />
-        </svg>
+      <div class="mx-auto flex h-16 w-16 items-center justify-center">
+        <img :src="brandLogo" alt="SystemPOS Logo" class="h-full w-full object-contain" />
       </div>
       <h2 class="mt-6 text-center text-2xl font-bold tracking-tight text-white">
         {{ currentLocale === 'km' ? 'បង្កើតគណនីថ្មី' : 'Create an account' }}

@@ -233,16 +233,16 @@ html:not(.dark) .border-emerald-500\/30 {
 }
 
 html:not(.dark) [class*="border-emerald-500\/30"] .text-emerald-400 {
-  color: #7dd3fc !important;
+  color: #059669 !important;
 }
 
 html:not(.dark) .bg-gray-900.border.rounded-2xl:has(.text-emerald-400) {
-  background-color: #f0f9ff !important;
-  border-color: #7dd3fc !important;  
+  background-color: #f0fdf4 !important;
+  border-color: #86efac !important;  
 }
 
 html:not(.dark) .bg-gray-900.border.rounded-2xl:has(.text-emerald-400) .text-emerald-400 {
-  color: #7dd3fc !important;
+  color: #059669 !important;
 }
 
 html:not(.dark) .bg-gray-900.border.rounded-2xl:has(.text-amber-400) {
@@ -281,13 +281,6 @@ html:not(.dark) table tbody tr {
 
 html:not(.dark) table tbody tr:hover {
   background-color: #f8fafc !important;
-}
-
-html:not(.dark) .bg-emerald-500\/10,
-html:not(.dark) .bg-emerald-500\/15 {
-  background-color: #e0f2fe !important;
-  color: #007135 !important;
-  border-color: #bae6fd !important;
 }
 
 html:not(.dark) .bg-emerald-500\/10,

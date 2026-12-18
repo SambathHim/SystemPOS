@@ -8,6 +8,7 @@ import ThemeToggle from '@/components/ThemeToggle.vue';
 import LanguageToggle from '@/components/LanguageToggle.vue';
 import { currentLocale } from '@/utils/i18n';
 import loginBg from '@/assets/login-bg.jpg';
+import brandLogo from '@/assets/logo.png';
 
 const email = ref('');
 const password = ref('');
@@ -103,28 +104,36 @@ function handleSignUp() {
 
     <div class="absolute top-4 right-4 sm:top-6 sm:right-6 z-20 flex items-center gap-2">
       <LanguageToggle variant="pill" />
-      <ThemeToggle variant="icon" />
     </div>
 
-    <!-- Logo + Heading -->
-    <div class="relative z-10 sm:mx-auto sm:w-full sm:max-w-sm">
-      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 shadow-lg shadow-emerald-900/50 ring-1 ring-white/20">
-        <svg class="h-7 w-7 text-white" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
-          <path stroke-linecap="round" stroke-linejoin="round"
-            d="M15.75 6a3.75 3.75 0 1 1-7.5 0 3.75 3.75 0 0 1 7.5 0ZM4.501 20.118a7.5 7.5 0 0 1 14.998 0A17.933 17.933 0 0 1 12 21.75c-2.676 0-5.216-.584-7.499-1.632Z" />
-        </svg>
+    <!-- Split Content: Left Brand Logo + Right Login Card (Centered) -->
+    <div class="relative z-10 w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 items-center justify-items-center gap-10 lg:gap-20 xl:gap-24">
+      <!-- Left Side: Brand Logo & Tagline -->
+      <div class="flex flex-col items-center text-center max-w-sm">
+        <div class="flex h-28 w-28 sm:h-36 sm:w-36 items-center justify-center rounded-3xl bg-slate-950/60 backdrop-blur-md p-3 shadow-2xl shadow-black/50 ring-1 ring-emerald-400/30">
+          <img :src="brandLogo" alt="SystemPOS Logo" class="h-full w-full object-contain" />
+        </div>
+        <h1 class="mt-5 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-100 drop-shadow">
+          SystemPOS
+        </h1>
+        <p class="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
+          {{ currentLocale === 'km'
+            ? 'ប្រព័ន្ធគ្រប់គ្រងការលក់ ស្តុកទំនិញ និងការទូទាត់ប្រាក់ Bakong KHQR ទំនើបសម្រាប់ហាងលក់រាយ។'
+            : 'Modern Retail Point of Sale, Inventory Management & Bakong KHQR Checkout Platform.' }}
+        </p>
       </div>
-      <h2 class="mt-5 text-center text-2xl font-bold tracking-tight text-slate-100 drop-shadow">
-        {{ currentLocale === 'km' ? 'ចូលទៅកាន់គណនីរបស់អ្នក' : 'Sign in to your account' }}
-      </h2>
-      <p class="mt-1.5 text-center text-sm text-slate-300">
-        {{ currentLocale === 'km' ? 'សូមស្វាគមន៍មកវិញ! សូមបញ្ចូលព័ត៌មានរបស់អ្នក។' : 'Welcome back! Please enter your details.' }}
-      </p>
-    </div>
 
-    <!-- Card -->
-    <div class="relative z-10 mt-7 sm:mx-auto sm:w-full sm:max-w-sm">
-      <div class="login-card bg-slate-950/80 backdrop-blur-xl px-6 py-8 rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/15">
+      <!-- Right Side: Login Card -->
+      <div class="w-full max-w-md">
+        <div class="login-card bg-slate-950/80 backdrop-blur-xl px-8 py-10 rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/15">
+          <div class="mb-7 text-center">
+            <h2 class="text-2xl font-bold tracking-tight text-slate-100">
+              {{ currentLocale === 'km' ? 'ចូលទៅកាន់គណនីរបស់អ្នក' : 'Sign in to your account' }}
+            </h2>
+            <p class="mt-1.5 text-sm text-slate-300">
+              {{ currentLocale === 'km' ? 'សូមស្វាគមន៍មកវិញ! សូមបញ្ចូលព័ត៌មានរបស់អ្នក។' : 'Welcome back! Please enter your details.' }}
+            </p>
+          </div>
 
         <!-- Registration Success Notification -->
         <div v-if="route.query.registered"
@@ -175,7 +184,7 @@ function handleSignUp() {
           </div>
 
           <button type="submit" :disabled="isLoading"
-            class="mt-1 flex w-full justify-center items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-950/50 hover:from-emerald-500 hover:to-teal-500 active:from-emerald-700 active:to-teal-700 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 transition">
+            class="login-submit mt-1 flex w-full justify-center items-center gap-2 rounded-lg bg-gradient-to-r from-emerald-600 to-teal-600 px-4 py-2.5 text-sm font-semibold text-white shadow-lg shadow-emerald-950/50 hover:from-emerald-500 hover:to-teal-500 active:from-emerald-700 active:to-teal-700 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-500 transition">
             <svg v-if="isLoading" class="animate-spin h-4 w-4 text-white" fill="none" viewBox="0 0 24 24">
               <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
               <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path>
@@ -237,6 +246,7 @@ function handleSignUp() {
         </p>
 
       </div>
+      </div>
     </div>
   </div>
 </template>
@@ -256,5 +266,10 @@ function handleSignUp() {
 .login-page :deep(.login-input:focus) {
   border-color: #10b981 !important;
   box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22) !important;
+}
+
+.login-page :deep(.login-submit),
+.login-page :deep(.login-submit *) {
+  color: #ffffff !important;
 }
 </style>
