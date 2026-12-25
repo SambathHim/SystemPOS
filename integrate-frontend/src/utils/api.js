@@ -10,9 +10,21 @@ import { clearToken, getAccessToken, setTokens } from "./token";
  *  4. Default to http://localhost:3000/api for local development
  */
 export function getApiBaseUrl() {
+    const isLiveBrowserHost =
+        typeof window !== 'undefined' &&
+        window.location?.hostname &&
+        window.location.hostname !== 'localhost' &&
+        window.location.hostname !== '127.0.0.1' &&
+        !window.location.hostname.endsWith('.local');
+
     const envUrl = import.meta.env.VITE_BACKEND_URL;
     if (envUrl && typeof envUrl === 'string' && envUrl.trim()) {
-        return envUrl.trim().replace(/\/+$/, '');
+        const trimmed = envUrl.trim().replace(/\/+$/, '');
+        const isLocalEnvUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(trimmed);
+        // Never use a baked-in localhost API URL when running on a deployed domain (e.g. Vercel)
+        if (!(isLiveBrowserHost && isLocalEnvUrl)) {
+            return trimmed;
+        }
     }
 
     const domainName = import.meta.env.VITE_DOMAIN_NAME;
@@ -22,11 +34,8 @@ export function getApiBaseUrl() {
     }
 
     // Dynamic browser origin fallback when running on a live domain
-    if (typeof window !== 'undefined' && window.location?.hostname) {
-        const hostname = window.location.hostname;
-        if (hostname !== 'localhost' && hostname !== '127.0.0.1' && !hostname.endsWith('.local')) {
-            return `${window.location.origin}/api`;
-        }
+    if (isLiveBrowserHost) {
+        return `${window.location.origin}/api`;
     }
 
     return 'http://localhost:3000/api';
