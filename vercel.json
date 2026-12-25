@@ -1,7 +1,8 @@
 {
   "services": {
     "integrate-backend": {
-      "root": "integrate-backend/"
+      "root": "integrate-backend/",
+      "entrypoint": "src/index.js"
     },
     "integrate-frontend": {
       "root": "integrate-frontend/"
