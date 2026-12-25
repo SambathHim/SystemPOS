@@ -106,27 +106,33 @@ function handleSignUp() {
       <LanguageToggle variant="pill" />
     </div>
 
-    <!-- Split Content: Left Brand Logo + Right Login Card (Centered) -->
-    <div class="relative z-10 w-full max-w-5xl mx-auto grid grid-cols-1 lg:grid-cols-2 items-center justify-items-center gap-10 lg:gap-20 xl:gap-24">
-      <!-- Left Side: Brand Logo & Tagline -->
-      <div class="flex flex-col items-center text-center max-w-sm">
-        <div class="flex h-28 w-28 sm:h-36 sm:w-36 items-center justify-center rounded-3xl bg-slate-950/60 backdrop-blur-md p-3 shadow-2xl shadow-black/50 ring-1 ring-emerald-400/30">
+    <!-- Unified Centered Split Login Container -->
+    <div class="relative z-10 w-full max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-slate-950/80 backdrop-blur-xl shadow-2xl shadow-black/70 ring-1 ring-white/15">
+      <!-- Left Side: Brand Panel -->
+      <div class="lg:col-span-5 bg-gradient-to-br from-emerald-950/70 via-slate-900/70 to-slate-950/90 border-b lg:border-b-0 lg:border-r border-white/10 px-8 py-10 sm:p-10 flex flex-col items-center justify-center text-center">
+        <div class="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-2xl bg-slate-950/60 p-2.5 shadow-xl shadow-black/40 ring-1 ring-emerald-400/30">
           <img :src="brandLogo" alt="SystemPOS Logo" class="h-full w-full object-contain" />
         </div>
-        <h1 class="mt-5 text-3xl sm:text-4xl font-extrabold tracking-tight text-slate-100 drop-shadow">
+        <h1 class="mt-5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-100">
           SystemPOS
         </h1>
-        <p class="mt-2 text-sm sm:text-base text-slate-300 leading-relaxed">
+        <p class="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xs">
           {{ currentLocale === 'km'
             ? 'ប្រព័ន្ធគ្រប់គ្រងការលក់ ស្តុកទំនិញ និងការទូទាត់ប្រាក់ Bakong KHQR ទំនើបសម្រាប់ហាងលក់រាយ។'
-            : 'Modern Retail Point of Sale, Inventory Management & Bakong KHQR Checkout Platform.' }}
+            : 'Modern Retail Point of Sale, Inventory Management & Bakong KHQR Checkout.' }}
         </p>
+
+        <div class="mt-6 flex flex-wrap items-center justify-center gap-2">
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">Bakong KHQR</span>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 border border-white/10">USD / KHR</span>
+          <span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-white/5 text-slate-300 border border-white/10">Barcode POS</span>
+        </div>
       </div>
 
-      <!-- Right Side: Login Card -->
-      <div class="w-full max-w-md">
-        <div class="login-card bg-slate-950/80 backdrop-blur-xl px-8 py-10 rounded-2xl shadow-2xl shadow-black/60 ring-1 ring-white/15">
-          <div class="mb-7 text-center">
+      <!-- Right Side: Login Form Panel -->
+      <div class="lg:col-span-7 px-7 py-9 sm:p-10 flex flex-col justify-center">
+        <div class="w-full max-w-sm mx-auto">
+          <div class="mb-6 text-center lg:text-left">
             <h2 class="text-2xl font-bold tracking-tight text-slate-100">
               {{ currentLocale === 'km' ? 'ចូលទៅកាន់គណនីរបស់អ្នក' : 'Sign in to your account' }}
             </h2>
