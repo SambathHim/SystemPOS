@@ -142,6 +142,14 @@ const orderSchema = new mongoose.Schema(
             enum: ['Completed', 'Pending', 'Cancelled', 'Refunded'],
             default: 'Completed',
         },
+        refundReason: {
+            type: String,
+            default: '',
+            trim: true,
+        },
+        refundedAt: {
+            type: Date,
+        },
         owner: {
             type: mongoose.Schema.Types.ObjectId,
             ref: 'User',

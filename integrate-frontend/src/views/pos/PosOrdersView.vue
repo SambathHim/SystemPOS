@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
-import { posState, printThermalReceipt } from '@/utils/posStorage'
+import { posState, posService, printThermalReceipt } from '@/utils/posStorage'
+import { downloadCsvFile } from '@/utils/csvExport'
 import LanguageToggle from '@/components/LanguageToggle.vue'
 import { t, currentLocale, viewingCurrency, toggleViewingCurrency, formatCurrency, formatOrderAmount } from '@/utils/i18n'
 
@@ -8,6 +9,88 @@ import { t, currentLocale, viewingCurrency, toggleViewingCurrency, formatCurrenc
 const searchQuery = ref('')
 const selectedTimeframe = ref('all') // 'today' | 'week' | 'all'
 const activeReceipt = ref(null)
+
+// Void / Refund Modal State (Merchant PIN Protected)
+const refundTargetOrder = ref(null)
+const refundPin = ref('')
+const refundReason = ref('')
+const refundError = ref('')
+const isRefunding = ref(false)
+const refundToast = ref('')
+
+function isOrderRefunded(order) {
+  return order?.status === 'Refunded' || order?.status === 'Cancelled'
+}
+
+function openRefundModal(order) {
+  refundTargetOrder.value = order
+  refundPin.value = ''
+  refundReason.value = ''
+  refundError.value = ''
+}
+
+function closeRefundModal() {
+  refundTargetOrder.value = null
+  refundPin.value = ''
+  refundReason.value = ''
+  refundError.value = ''
+}
+
+async function submitRefund() {
+  if (!refundTargetOrder.value) return
+  refundError.value = ''
+  if (!refundPin.value.trim()) {
+    refundError.value = currentLocale.value === 'km'
+      ? 'សូមបញ្ចូលលេខកូដ PIN ម្ចាស់ហាង'
+      : 'Please enter the Merchant PIN or password'
+    return
+  }
+
+  isRefunding.value = true
+  try {
+    const orderId = refundTargetOrder.value.id || refundTargetOrder.value.orderId
+    const res = await posService.refundOrder(orderId, refundPin.value.trim(), refundReason.value.trim())
+    if (res.success) {
+      closeRefundModal()
+      refundToast.value = currentLocale.value === 'km'
+        ? `បានបង្វិលប្រាក់វិក្កយបត្រ ${orderId} និងស្តារស្តុកឡើងវិញដោយជោគជ័យ!`
+        : `Order ${orderId} refunded and stock restored.`
+      setTimeout(() => { refundToast.value = '' }, 3500)
+    } else {
+      refundError.value = res.message || 'Refund failed'
+    }
+  } finally {
+    isRefunding.value = false
+  }
+}
+
+function exportOrdersCsv() {
+  const headers = ['Order ID', 'Date', 'Status', 'Cashier', 'Payment Method', 'Currency', 'Items', 'Discount', 'Tax', 'Total', 'Total (USD)', 'Total (KHR)', 'Refund Reason']
+  const rows = filteredOrders.value.map(o => {
+    const rate = parseFloat(o.exchangeRate) || exchangeRate.value
+    const isKhr = o.currencyCode === 'KHR' || o.currency === '៛'
+    const usd = o.totalUSD != null ? o.totalUSD : (isKhr ? (o.total || 0) / rate : (o.total || 0))
+    const khr = o.totalKHR != null ? o.totalKHR : Math.round(usd * rate)
+    const itemsSummary = (o.items || []).map(i => `${i.name} x${i.quantity}`).join(' | ')
+    return [
+      o.id || o.orderId || '',
+      new Date(o.timestamp).toISOString(),
+      o.status || 'Completed',
+      o.cashier || 'Cashier 01',
+      o.paymentMethod || 'Cash',
+      o.currencyCode || (isKhr ? 'KHR' : 'USD'),
+      itemsSummary,
+      o.discount || 0,
+      o.tax || 0,
+      o.total || 0,
+      Number(usd).toFixed(2),
+      Math.round(khr),
+      o.refundReason || ''
+    ]
+  })
+  const dateTag = new Date().toISOString().slice(0, 10)
+  downloadCsvFile(`sales-orders-${selectedTimeframe.value}-${dateTag}.csv`, headers, rows)
+}
 
 // Filtering orders
 const filteredOrders = computed(() => {
@@ -41,9 +124,13 @@ const exchangeRate = computed(() => {
   return parseFloat(posState.settings.khrExchangeRate) || 4100
 })
 
-// Metrics normalized to USD and converted to active viewing currency
+// Metrics normalized to USD and converted to active viewing currency (exclude Refunded/Cancelled orders)
+const activeOrders = computed(() => {
+  return filteredOrders.value.filter(o => !isOrderRefunded(o))
+})
+
 const totalRevenueUSD = computed(() => {
-  return filteredOrders.value.reduce((sum, o) => {
+  return activeOrders.value.reduce((sum, o) => {
     if (o.totalUSD != null) return sum + o.totalUSD
     const rate = parseFloat(o.exchangeRate) || exchangeRate.value
     if (o.currencyCode === 'KHR' || o.currency === '៛') {
@@ -54,7 +141,7 @@ const totalRevenueUSD = computed(() => {
 })
 
 const totalOrdersCount = computed(() => {
-  return filteredOrders.value.length
+  return activeOrders.value.length
 })
 
 const averageBasketUSD = computed(() => {
@@ -64,7 +151,7 @@ const averageBasketUSD = computed(() => {
 
 const paymentBreakdownUSD = computed(() => {
   const counts = { Cash: 0, 'QR Code': 0, 'KHQR': 0, Card: 0 }
-  filteredOrders.value.forEach(o => {
+  activeOrders.value.forEach(o => {
     const method = o.paymentMethod === 'KHQR' ? 'QR Code' : o.paymentMethod
     const rate = parseFloat(o.exchangeRate) || exchangeRate.value
     const valUSD = o.totalUSD != null ? o.totalUSD : (o.currencyCode === 'KHR' || o.currency === '៛' ? o.total / rate : o.total)
@@ -162,6 +249,15 @@ function formatOrderRowTotal(order) {
 
         <!-- Global Language Switcher -->
         <LanguageToggle variant="pill" />
+
+        <!-- Export CSV Button -->
+        <button type="button" @click="exportOrdersCsv" :disabled="filteredOrders.length === 0"
+          class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-gray-900 hover:bg-gray-700 text-xs font-semibold text-emerald-400 border border-emerald-500/30 transition disabled:opacity-40">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>{{ currentLocale === 'km' ? 'ទាញយក CSV' : 'Export CSV' }}</span>
+        </button>
 
         <!-- Timeframe Pills -->
         <div class="flex rounded-xl bg-gray-900 p-1 border border-white/10">
@@ -353,10 +449,14 @@ function formatOrderRowTotal(order) {
               <!-- Total (Displays in original paid currency, plus converted equivalent) -->
               <td class="py-3.5 px-4 text-right">
                 <div class="flex flex-col items-end">
-                  <span class="font-black text-white text-base">
+                  <span :class="['font-black text-base', isOrderRefunded(order) ? 'line-through text-red-400' : 'text-white']">
                     {{ formatOrderRowTotal(order).primary }}
                   </span>
-                  <span class="text-[10px] text-gray-400">
+                  <span v-if="isOrderRefunded(order)"
+                    class="mt-0.5 px-1.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-500/15 text-red-400 border border-red-500/30">
+                    {{ currentLocale === 'km' ? 'បានបង្វិលប្រាក់' : 'Refunded' }}
+                  </span>
+                  <span v-else class="text-[10px] text-gray-400">
                     {{ formatOrderRowTotal(order).secondary }}
                   </span>
                 </div>
@@ -364,10 +464,16 @@ function formatOrderRowTotal(order) {
 
               <!-- Action -->
               <td class="py-3.5 px-4 text-center">
-                <button @click="viewReceipt(order)"
-                  class="px-3 py-1.5 rounded-lg bg-gray-800 text-xs font-semibold text-emerald-400 hover:text-white hover:bg-emerald-600 transition ring-1 ring-white/10">
-                  {{ t('receipt.reprintReceipt') }}
-                </button>
+                <div class="flex items-center justify-center gap-1.5">
+                  <button @click="viewReceipt(order)"
+                    class="px-3 py-1.5 rounded-lg bg-gray-800 text-xs font-semibold text-emerald-400 hover:text-white hover:bg-emerald-600 transition ring-1 ring-white/10">
+                    {{ t('receipt.reprintReceipt') }}
+                  </button>
+                  <button v-if="!isOrderRefunded(order)" @click="openRefundModal(order)"
+                    class="px-2.5 py-1.5 rounded-lg bg-red-500/10 text-xs font-semibold text-red-400 hover:text-white hover:bg-red-600 transition border border-red-500/20">
+                    {{ currentLocale === 'km' ? 'បង្វិល' : 'Refund' }}
+                  </button>
+                </div>
               </td>
             </tr>
           </tbody>
@@ -473,6 +579,71 @@ function formatOrderRowTotal(order) {
         </div>
 
       </div>
+    </div>
+
+    <!-- REFUND / VOID ORDER MODAL (Merchant PIN Required) -->
+    <div v-if="refundTargetOrder" role="dialog" aria-modal="true"
+      @click.self="closeRefundModal"
+      class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/80">
+      <div class="bg-gray-900 border border-white/10 rounded-2xl w-full max-w-sm shadow-2xl p-6 space-y-4">
+        <div class="flex items-center justify-between pb-3 border-b border-white/10">
+          <div>
+            <h3 class="text-base font-bold text-white">
+              {{ currentLocale === 'km' ? 'បង្វិលប្រាក់ / លុបវិក្កយបត្រ' : 'Void / Refund Order' }}
+            </h3>
+            <p class="text-xs text-gray-400 mt-0.5 font-mono">{{ refundTargetOrder.id }}</p>
+          </div>
+          <button @click="closeRefundModal" class="text-gray-400 hover:text-white p-1">✕</button>
+        </div>
+
+        <p class="text-xs text-gray-300 leading-relaxed">
+          {{ currentLocale === 'km'
+            ? 'ការបង្វិលប្រាក់នឹងស្តារស្តុកទំនិញឡើងវិញ និងដកចំណូលនេះចេញពីរបាយការណ៍លក់។ ត្រូវការលេខកូដ PIN ម្ចាស់ហាង។'
+            : 'Refunding restores item quantities back into stock and excludes this order from revenue and profit totals. Merchant PIN is required.' }}
+        </p>
+
+        <form @submit.prevent="submitRefund" autocomplete="off" class="space-y-3">
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">
+              {{ currentLocale === 'km' ? 'មូលហេតុ (បើមាន)' : 'Reason (Optional)' }}
+            </label>
+            <input v-model="refundReason" type="text" maxlength="200"
+              :placeholder="currentLocale === 'km' ? 'ឧ. អតិថិជនប្តូរទំនិញ' : 'e.g. Customer return, wrong item'"
+              class="w-full px-3 py-2 rounded-xl bg-gray-800 text-white text-xs ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
+          </div>
+
+          <div>
+            <label class="block text-xs font-medium text-gray-300 mb-1">
+              {{ currentLocale === 'km' ? 'លេខកូដ PIN ម្ចាស់ហាង' : 'Merchant PIN / Password' }} *
+            </label>
+            <input v-model="refundPin" type="text" name="pos-refund-pin" maxlength="6" inputmode="numeric"
+              autocomplete="one-time-code" placeholder="••••"
+              style="-webkit-text-security: disc;"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-gray-800 text-white text-center tracking-widest text-lg font-mono ring-1 ring-white/10 focus:ring-2 focus:ring-red-500 outline-none" />
+          </div>
+
+          <p v-if="refundError" class="text-xs text-red-400 font-medium text-center">{{ refundError }}</p>
+
+          <div class="pt-2 flex gap-2">
+            <button type="button" @click="closeRefundModal"
+              class="flex-1 py-2.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-gray-300 text-xs font-semibold transition">
+              {{ t('common.cancel') }}
+            </button>
+            <button type="submit" :disabled="isRefunding"
+              class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-xs font-semibold transition">
+              {{ isRefunding
+                ? (currentLocale === 'km' ? 'កំពុងដំណើរការ...' : 'Processing...')
+                : (currentLocale === 'km' ? 'បញ្ជាក់បង្វិលប្រាក់' : 'Confirm Refund') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <!-- Refund Success Toast -->
+    <div v-if="refundToast"
+      class="fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-gray-900 border border-emerald-500/30 text-emerald-400 text-xs font-semibold shadow-2xl">
+      ✓ {{ refundToast }}
     </div>
 
   </div>

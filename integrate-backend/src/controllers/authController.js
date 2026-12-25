@@ -23,15 +23,29 @@ const generateRefreshToken = (userId, secret, expire) => {
 }
 
 export const isProductionEnv = () => {
-    return process.env.NODE_ENV === 'production' || process.env.NODE_ENV === 'prod' || Boolean(process.env.DOMAIN_NAME);
+    return (
+        process.env.NODE_ENV === 'production' ||
+        process.env.NODE_ENV === 'prod' ||
+        Boolean(process.env.DOMAIN_NAME) ||
+        Boolean(process.env.VERCEL)
+    );
 };
 
 export const getFrontendRedirectUrl = () => {
-    if (process.env.FRONTEND_URL && !(process.env.DOMAIN_NAME && process.env.FRONTEND_URL.includes('localhost'))) {
+    const deployed = Boolean(process.env.DOMAIN_NAME || process.env.VERCEL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL);
+    if (process.env.FRONTEND_URL && !(deployed && process.env.FRONTEND_URL.includes('localhost'))) {
         return process.env.FRONTEND_URL.replace(/\/+$/, '');
     }
     if (process.env.DOMAIN_NAME) {
         const domain = process.env.DOMAIN_NAME.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+        return `https://${domain}`;
+    }
+    if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+        const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+        return `https://${domain}`;
+    }
+    if (process.env.VERCEL_URL) {
+        const domain = process.env.VERCEL_URL.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
         return `https://${domain}`;
     }
     return (process.env.FRONTEND_URL || 'http://localhost:5173').replace(/\/+$/, '');

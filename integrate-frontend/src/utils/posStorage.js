@@ -843,6 +843,44 @@ export const posService = {
     return to === 'KHR' ? num * rate : num / rate
   },
 
+  async refundOrder(orderId, pin, reason = '') {
+    try {
+      const { data } = await api.post(`/orders/${encodeURIComponent(orderId)}/refund`, { pin, reason })
+      if (data?.success) {
+        const idx = posState.orders.findIndex(o => o.id === orderId || o.orderId === orderId || o._id === orderId)
+        if (idx !== -1) {
+          const refundedOrder = posState.orders[idx]
+          posState.orders[idx] = {
+            ...refundedOrder,
+            status: 'Refunded',
+            refundReason: reason,
+            refundedAt: data.data?.refundedAt || new Date().toISOString()
+          }
+          // Restore local reactive stock counters immediately to match backend
+          ;(refundedOrder.items || []).forEach(item => {
+            const qty = parseInt(item.quantity, 10) || 0
+            if (qty <= 0) return
+            const prod = posState.products.find(p =>
+              String(p.id) === String(item.id) ||
+              (item.barcode && String(p.barcode) === String(item.barcode)) ||
+              (p._id && String(p._id) === String(item.id))
+            )
+            if (prod) {
+              prod.stock = (parseInt(prod.stock, 10) || 0) + qty
+            }
+          })
+        }
+        return { success: true, message: data.message, data: data.data }
+      }
+      return { success: false, message: data?.message || 'Refund failed' }
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || err.message || 'Refund failed'
+      }
+    }
+  },
+
   calculateIncome(timeframe = '1month') {
     const now = new Date()
     let startDate = new Date()
@@ -876,6 +914,7 @@ export const posService = {
     })
 
     const filteredOrders = posState.orders.filter(o => {
+      if (o.status === 'Refunded' || o.status === 'Cancelled') return false
       const orderTime = new Date(o.timestamp).getTime()
       return !isNaN(orderTime) && orderTime >= startDate.getTime()
     })

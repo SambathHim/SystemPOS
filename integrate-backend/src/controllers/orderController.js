@@ -1,6 +1,9 @@
 import asyncHandler from 'express-async-handler';
+import bcrypt from 'bcryptjs';
 import OrderModel from '../models/orderModel.js';
 import ProductModel from '../models/productModel.js';
+import SettingsModel from '../models/settingsModel.js';
+import UserModel from '../models/userModel.js';
 import { isDBConnected } from '../config/database.js';
 
 // In-memory fallback orders if database not connected
@@ -82,7 +85,9 @@ export const getAllOrders = asyncHandler(async (req, res) => {
         amountTendered: o.amountTendered,
         change: o.change,
         cashier: o.cashier,
-        status: o.status
+        status: o.status,
+        refundReason: o.refundReason || '',
+        refundedAt: o.refundedAt || null
     }));
 
     return res.json({
@@ -144,7 +149,9 @@ export const getOrderById = asyncHandler(async (req, res) => {
             amountTendered: order.amountTendered,
             change: order.change,
             cashier: order.cashier,
-            status: order.status
+            status: order.status,
+            refundReason: order.refundReason || '',
+            refundedAt: order.refundedAt || null
         }
     });
 });
@@ -352,12 +359,12 @@ export const getOrderStats = asyncHandler(async (req, res) => {
 
     let orders = [];
     if (isDBConnected()) {
-        const query = { owner: userId };
+        const query = { owner: userId, status: { $nin: ['Refunded', 'Cancelled'] } };
         if (timeframe === 'today') query.timestamp = { $gte: new Date(todayStart) };
         else if (timeframe === 'week') query.timestamp = { $gte: new Date(sevenDaysAgo) };
         orders = await OrderModel.find(query);
     } else {
-        orders = fallbackOrders.filter(o => o.owner === userId || !o.owner);
+        orders = fallbackOrders.filter(o => (o.owner === userId || !o.owner) && o.status !== 'Refunded' && o.status !== 'Cancelled');
         if (timeframe === 'today') orders = orders.filter(o => new Date(o.timestamp).getTime() >= todayStart);
         else if (timeframe === 'week') orders = orders.filter(o => new Date(o.timestamp).getTime() >= sevenDaysAgo);
     }
@@ -417,6 +424,7 @@ export const getIncomeStats = asyncHandler(async (req, res) => {
     if (isDBConnected()) {
         orders = await OrderModel.find({
             owner: userId,
+            status: { $nin: ['Refunded', 'Cancelled'] },
             timestamp: { $gte: startDate }
         }).sort({ timestamp: -1 });
 
@@ -424,6 +432,8 @@ export const getIncomeStats = asyncHandler(async (req, res) => {
     } else {
         orders = fallbackOrders.filter(o => 
             (o.owner === userId || !o.owner) && 
+            o.status !== 'Refunded' &&
+            o.status !== 'Cancelled' &&
             new Date(o.timestamp).getTime() >= startDate.getTime()
         );
     }
@@ -596,5 +606,120 @@ export const getIncomeStats = asyncHandler(async (req, res) => {
             topProducts,
             timeline
         }
+    });
+});
+
+/**
+ * POST /api/orders/:id/refund
+ * Void/Refund an order (requires Owner PIN or master password) and restore item stock.
+ */
+export const refundOrder = asyncHandler(async (req, res) => {
+    const userId = req.userId || req.user?.sub;
+    if (!userId) {
+        return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const { id } = req.params;
+    const { pin, reason = '' } = req.body || {};
+    const inputPin = String(pin || '').trim();
+
+    if (!inputPin) {
+        return res.status(400).json({ success: false, message: 'Merchant PIN or account password is required' });
+    }
+
+    // Verify Merchant PIN or owner master account password server-side
+    let verified = false;
+    if (isDBConnected()) {
+        const settings = await SettingsModel.findOne({ owner: userId });
+        const validPin = String(settings?.merchantPin || settings?.incomePin || '1234').trim();
+        if (inputPin === validPin) {
+            verified = true;
+        } else {
+            const user = await UserModel.findById(userId).select('+password');
+            if (user && user.password && (await bcrypt.compare(inputPin, user.password))) {
+                verified = true;
+            }
+        }
+    } else {
+        verified = inputPin === '1234';
+    }
+
+    if (!verified) {
+        return res.status(403).json({ success: false, message: 'Incorrect Merchant PIN or password' });
+    }
+
+    const cleanReason = String(reason || '').trim().slice(0, 200);
+    const refundedAt = new Date();
+
+    if (!isDBConnected()) {
+        const found = fallbackOrders.find(o => (o.orderId === id || o.id === id) && (o.owner === userId || !o.owner));
+        if (!found) {
+            return res.status(404).json({ success: false, message: 'Order not found' });
+        }
+        if (found.status === 'Refunded' || found.status === 'Cancelled') {
+            return res.status(400).json({ success: false, message: 'Order has already been refunded or cancelled' });
+        }
+        found.status = 'Refunded';
+        found.refundReason = cleanReason;
+        found.refundedAt = refundedAt;
+        return res.json({ success: true, data: found, message: 'Order refunded successfully' });
+    }
+
+    let order = null;
+    if (id.match(/^[0-9a-fA-F]{24}$/)) {
+        order = await OrderModel.findOne({ _id: id, owner: userId });
+    }
+    if (!order) {
+        order = await OrderModel.findOne({ orderId: id, owner: userId });
+    }
+
+    if (!order) {
+        return res.status(404).json({ success: false, message: 'Order not found' });
+    }
+
+    if (order.status === 'Refunded' || order.status === 'Cancelled') {
+        return res.status(400).json({ success: false, message: 'Order has already been refunded or cancelled' });
+    }
+
+    // Restore product stock for every line item belonging to this store owner
+    let restoredItems = 0;
+    for (const item of order.items || []) {
+        const qty = parseInt(item.quantity, 10) || 0;
+        if (qty <= 0) continue;
+        try {
+            const updated = await ProductModel.findOneAndUpdate(
+                {
+                    owner: userId,
+                    $or: [
+                        ...(item.id ? [{ customId: item.id }] : []),
+                        ...(item.barcode ? [{ barcode: item.barcode }] : []),
+                        ...(item.id && String(item.id).match(/^[0-9a-fA-F]{24}$/) ? [{ _id: item.id }] : [])
+                    ]
+                },
+                { $inc: { stock: qty } }
+            );
+            if (updated) restoredItems += qty;
+        } catch (err) {
+            console.error(`Error restoring stock for user ${userId} item ${item.name}:`, err.message);
+        }
+    }
+
+    order.status = 'Refunded';
+    order.refundReason = cleanReason;
+    order.refundedAt = refundedAt;
+    await order.save();
+
+    return res.json({
+        success: true,
+        data: {
+            id: order.orderId,
+            orderId: order.orderId,
+            _id: order._id,
+            status: order.status,
+            refundReason: order.refundReason,
+            refundedAt: order.refundedAt,
+            restoredUnits: restoredItems
+        },
+        message: 'Order refunded and stock restored successfully'
     });
 });

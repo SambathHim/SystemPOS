@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { posState, posService } from '@/utils/posStorage'
+import { downloadCsvFile } from '@/utils/csvExport'
 import { t, currentLocale, formatCurrency } from '@/utils/i18n'
 import LanguageToggle from '@/components/LanguageToggle.vue'
 
@@ -188,6 +189,26 @@ function quickRestock(product, qty = 10) {
 function formatPrice(val) {
   return formatCurrency(val)
 }
+function exportInventoryCsv() {
+  const headers = ['ID', 'Name', 'Category', 'Barcode', 'Price (USD)', 'Cost (USD)', 'Stock', 'Status', 'Inventory Value (USD)']
+  const rows = filteredProducts.value.map(p => {
+    const stock = parseInt(p.stock, 10) || 0
+    const status = stock <= 0 ? 'Out of Stock' : stock <= 10 ? 'Low Stock' : 'In Stock'
+    return [
+      p.id || '',
+      p.name || '',
+      p.category || '',
+      p.barcode || '',
+      Number(p.price || 0).toFixed(2),
+      Number(p.cost || 0).toFixed(2),
+      stock,
+      status,
+      (Number(p.price || 0) * stock).toFixed(2)
+    ]
+  })
+  const dateTag = new Date().toISOString().slice(0, 10)
+  downloadCsvFile(`inventory-stock-${dateTag}.csv`, headers, rows)
+}
 </script>
 
 <template>
@@ -202,6 +223,14 @@ function formatPrice(val) {
       <div class="flex items-center gap-3">
         <!-- Language Switcher Pill -->
         <LanguageToggle variant="pill" />
+
+        <button type="button" @click="exportInventoryCsv" :disabled="filteredProducts.length === 0"
+          class="inline-flex items-center gap-1.5 px-3.5 py-2.5 rounded-xl bg-gray-900 hover:bg-gray-700 text-emerald-400 border border-emerald-500/30 font-semibold text-xs transition disabled:opacity-40">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>{{ currentLocale === 'km' ? 'ទាញយក CSV' : 'Export CSV' }}</span>
+        </button>
 
         <button @click="openAddModal"
           class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-sm shadow-lg shadow-emerald-600/25 transition">

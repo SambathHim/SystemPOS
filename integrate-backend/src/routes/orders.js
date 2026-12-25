@@ -4,7 +4,8 @@ import {
     getAllOrders,
     getOrderById,
     getOrderStats,
-    getIncomeStats
+    getIncomeStats,
+    refundOrder
 } from '../controllers/orderController.js';
 import { verifyJWT } from '../middlewares/index.js';
 
@@ -18,5 +19,6 @@ orderRouter.get('/stats', getOrderStats);
 orderRouter.get('/income', getIncomeStats);
 orderRouter.get('/:id', getOrderById);
 orderRouter.post('/', createOrder);
+orderRouter.post('/:id/refund', refundOrder);
 
 export default orderRouter;

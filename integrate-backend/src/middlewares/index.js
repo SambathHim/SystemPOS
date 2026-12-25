@@ -201,17 +201,31 @@ export const jwtAuthenticate = new Strategy({
     done(null, payload)
 })
 
+const isDeployedEnv = () => {
+    return Boolean(process.env.DOMAIN_NAME || process.env.VERCEL || process.env.VERCEL_PROJECT_PRODUCTION_URL || process.env.VERCEL_URL);
+};
+
 const resolveBackendUrl = () => {
-    if (process.env.BACKEND_URL) return process.env.BACKEND_URL.replace(/\/api\/?$/, '');
+    if (process.env.BACKEND_URL && !(isDeployedEnv() && process.env.BACKEND_URL.includes('localhost'))) {
+        return process.env.BACKEND_URL.replace(/\/api\/?$/, '');
+    }
     if (process.env.DOMAIN_NAME) {
         const domain = process.env.DOMAIN_NAME.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+        return `https://${domain}`;
+    }
+    if (process.env.VERCEL_PROJECT_PRODUCTION_URL) {
+        const domain = process.env.VERCEL_PROJECT_PRODUCTION_URL.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
+        return `https://${domain}`;
+    }
+    if (process.env.VERCEL_URL) {
+        const domain = process.env.VERCEL_URL.trim().replace(/^https?:\/\//, '').replace(/\/.*$/, '');
         return `https://${domain}`;
     }
     return `http://localhost:${process.env.PORT || 3000}`;
 };
 
 const resolveCallbackUrl = (configuredUrl, routePath) => {
-    if (configuredUrl && !(process.env.DOMAIN_NAME && configuredUrl.includes('localhost'))) {
+    if (configuredUrl && !(isDeployedEnv() && configuredUrl.includes('localhost'))) {
         return configuredUrl;
     }
     return `${resolveBackendUrl()}${routePath}`;
@@ -221,6 +235,7 @@ export const googleStrategy = new GoogleStrategy({
     clientID: process.env.GOOGLE_CLIENT_ID,
     clientSecret: process.env.GOOGLE_CLIENT_SECRET,
     callbackURL: resolveCallbackUrl(process.env.GOOGLE_CALLBACK_URL, '/api/auth/google/callback'),
+    proxy: true,
     scope: ['profile', 'email'],
 }, async (accessToken, refreshToken, profile, done) => {
     try {
@@ -267,6 +282,7 @@ export const githubStrategy = new GitHubStrategy(
         clientID: process.env.GITHUB_CLIENT_ID || 'dummy_gh_id',
         clientSecret: process.env.GITHUB_CLIENT_SECRET || 'dummy_gh_secret',
         callbackURL: resolveCallbackUrl(process.env.GITHUB_CALLBACK_URL, '/api/auth/github/callback'),
+        proxy: true,
         scope: ['user:email'],
     },
     async (accessToken, refreshToken, profile, done) => {
@@ -312,6 +328,7 @@ export const facebookStrategy = new FacebookStrategy(
         clientID: process.env.FACEBOOK_APP_ID || 'dummy_fb_id',
         clientSecret: process.env.FACEBOOK_APP_SECRET || 'dummy_fb_secret',
         callbackURL: resolveCallbackUrl(process.env.FACEBOOK_CALLBACK_URL, '/api/auth/facebook/callback'),
+        proxy: true,
         profileFields: ['id', 'displayName', 'name', 'emails', 'photos'],
     },
     async (accessToken, refreshToken, profile, done) => {

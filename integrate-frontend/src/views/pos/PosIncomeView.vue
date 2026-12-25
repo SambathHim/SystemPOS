@@ -1,6 +1,7 @@
 <script setup>
 import { ref, computed } from 'vue'
 import { posState, posService } from '@/utils/posStorage'
+import { downloadCsvFile } from '@/utils/csvExport'
 import { t, currentLocale, viewingCurrency, toggleViewingCurrency, formatCurrency } from '@/utils/i18n'
 import LanguageToggle from '@/components/LanguageToggle.vue'
 
@@ -52,6 +53,36 @@ function getBarHeight(val) {
 function printIncomeReport() {
   window.print()
 }
+
+function exportIncomeCsv() {
+  const headers = ['Product', 'Category', 'Units Sold', 'Unit Price (USD)', 'Unit Cost (USD)', 'Unit Profit (USD)', 'Revenue (USD)', 'Cost (USD)', 'Profit (USD)', 'Margin (%)']
+  const rows = (incomeData.value.topProducts || []).map(p => [
+    p.name || '',
+    p.category || 'General',
+    p.unitsSold || 0,
+    Number(p.unitPrice || 0).toFixed(2),
+    Number(p.unitCost || 0).toFixed(2),
+    Number(p.unitProfit || 0).toFixed(2),
+    Number(p.revenue || 0).toFixed(2),
+    Number(p.cost || 0).toFixed(2),
+    Number(p.profit || 0).toFixed(2),
+    Number(p.margin || 0).toFixed(1)
+  ])
+  rows.push([
+    'TOTAL',
+    selectedTimeframe.value,
+    incomeData.value.totalOrdersCount || 0,
+    '',
+    '',
+    '',
+    Number(incomeData.value.totalRevenue || 0).toFixed(2),
+    Number(incomeData.value.totalCost || 0).toFixed(2),
+    Number(incomeData.value.totalIncome || 0).toFixed(2),
+    Number(incomeData.value.profitMargin || 0).toFixed(1)
+  ])
+  const dateTag = new Date().toISOString().slice(0, 10)
+  downloadCsvFile(`income-report-${selectedTimeframe.value}-${dateTag}.csv`, headers, rows)
+}
 </script>
 
 <template>
@@ -84,6 +115,14 @@ function printIncomeReport() {
         </button>
 
         <LanguageToggle variant="pill" />
+
+        <button type="button" @click="exportIncomeCsv"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-900 hover:bg-gray-700 text-xs font-semibold text-emerald-400 border border-emerald-500/30 transition">
+          <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" />
+          </svg>
+          <span>{{ currentLocale === 'km' ? 'ទាញយក CSV' : 'Export CSV' }}</span>
+        </button>
 
         <button @click="printIncomeReport"
           class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-gray-700 hover:bg-gray-600 text-xs font-semibold text-gray-200 border border-white/10 transition">
