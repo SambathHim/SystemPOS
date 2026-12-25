@@ -1,0 +1,14 @@
+{
+  "services": {
+    "integrate-backend": {
+      "root": "integrate-backend/"
+    },
+    "integrate-frontend": {
+      "root": "integrate-frontend/"
+    }
+  },
+  "rewrites": [
+    { "source": "/api/(.*)", "destination": { "service": "integrate-backend" } },
+    { "source": "/(.*)", "destination": { "service": "integrate-frontend" } }
+  ]
+}
