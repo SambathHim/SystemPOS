@@ -309,36 +309,3 @@ export const facebookCallBack = asyncHandler(async (req, res) => {
 
     return res.redirect(`${frontendTarget}/login?token=${encodeURIComponent(accessToken)}`);
 });
-
-export const githubCallBack = asyncHandler(async (req, res) => {
-    const user = req.user;
-    const frontendTarget = getFrontendRedirectUrl();
-
-    if (!user) {
-        return res.redirect(`${frontendTarget}/login?error=AuthenticationFailed`);
-    }
-
-    const accessToken = generateToken(
-        user._id,
-        {
-            role: user.role,
-            email: user.email,
-            username: user.username
-        },
-        process.env.JWT_SECRET,
-        process.env.JWT_EXPIRE_IN
-    );
-
-    const refreshToken = generateRefreshToken(
-        user._id,
-        process.env.JWT_REFRESH_SECRET,
-        process.env.JWT_REFRESH_EXPIRE_IN
-    );
-
-    user.refreshToken = refreshToken;
-    await user.save();
-
-    res.cookie('refreshToken', refreshToken, getAuthCookieOptions());
-
-    return res.redirect(`${frontendTarget}/login?token=${encodeURIComponent(accessToken)}`);
-});

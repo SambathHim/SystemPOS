@@ -277,57 +277,15 @@ export const googleStrategy = new GoogleStrategy({
     }
 })
 
-export const githubStrategy = new GitHubStrategy(
-    {
-        clientID: process.env.GITHUB_CLIENT_ID || 'dummy_gh_id',
-        clientSecret: process.env.GITHUB_CLIENT_SECRET || 'dummy_gh_secret',
-        callbackURL: resolveCallbackUrl(process.env.GITHUB_CALLBACK_URL, '/api/auth/github/callback'),
-        proxy: true,
-        scope: ['user:email'],
-    },
-    async (accessToken, refreshToken, profile, done) => {
-        try {
-            await ensureConnected();
-            let user = await UserModel.findOne({ githubId: profile.id });
-            if (user) return done(null, user);
-
-            const email = profile.emails?.[0]?.value;
-            if (email) {
-                user = await UserModel.findOne({ email });
-                if (user) {
-                    user.githubId = profile.id;
-                    if (!user.avatar) user.avatar = profile.photos?.[0]?.value;
-                    await user.save({ validateBeforeSave: false });
-                    return done(null, user);
-                }
-            }
-
-            const displayName = profile.displayName || profile.username || 'GitHub User';
-            const nameParts = displayName.trim().split(/\s+/);
-            const firstName = nameParts[0] || 'User';
-            const lastName = nameParts.slice(1).join(' ') || '';
-
-            user = await UserModel.create({
-                githubId: profile.id,
-                firstName,
-                lastName,
-                username: profile.username || displayName,
-                email,
-                avatar: profile.photos?.[0]?.value,
-            });
-
-            done(null, user);
-        } catch (err) {
-            done(err, null);
-        }
-    }
-);
 
 export const facebookStrategy = new FacebookStrategy(
     {
         clientID: process.env.FACEBOOK_APP_ID || 'dummy_fb_id',
         clientSecret: process.env.FACEBOOK_APP_SECRET || 'dummy_fb_secret',
         callbackURL: resolveCallbackUrl(process.env.FACEBOOK_CALLBACK_URL, '/api/auth/facebook/callback'),
+        authorizationURL: 'https://www.facebook.com/v27.0/dialog/oauth',
+        tokenURL: 'https://graph.facebook.com/v27.0/oauth/access_token',
+        profileURL: 'https://graph.facebook.com/v27.0/me',
         proxy: true,
         profileFields: ['id', 'displayName', 'name', 'emails', 'photos'],
     },

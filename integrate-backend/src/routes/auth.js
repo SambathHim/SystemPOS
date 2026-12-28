@@ -20,10 +20,6 @@ authRouter.get('/facebook', passport.authenticate('facebook', { session: false, 
 
 authRouter.get('/facebook/callback', passport.authenticate('facebook', { session: false, failureRedirect: '/login' }), facebookCallBack);
 
-authRouter.get('/github', passport.authenticate('github', { session: false }));
-
-authRouter.get('/github/callback', passport.authenticate('github', { session: false, failureRedirect: '/login' }), githubCallBack);
-
 authRouter.get('/me', passport.authenticate('jwt', { session: false }), (req, res) => {
     return res.json({
         success: true,
