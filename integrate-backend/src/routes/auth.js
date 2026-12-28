@@ -18,7 +18,10 @@ authRouter.get('/google/callback', passport.authenticate('google', { session: fa
 
 authRouter.get('/facebook', passport.authenticate('facebook', { session: false, scope: ['email'] }));
 
-authRouter.get('/facebook/callback', passport.authenticate('facebook', { session: false, failureRedirect: '/login' }), facebookCallBack);
+authRouter.get('/facebook/callback', (req, res, next) => {
+    console.log('FB CALLBACK HIT:', new Date().toISOString(), 'code:', req.query.code?.slice(0, 10), 'ua:', req.headers['user-agent']);
+    next();
+}, passport.authenticate('facebook', { session: false, failureRedirect: '/login' }), facebookCallBack);
 
 authRouter.get('/me', passport.authenticate('jwt', { session: false }), (req, res) => {
     return res.json({
