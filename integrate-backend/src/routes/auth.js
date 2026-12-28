@@ -1,5 +1,5 @@
 import express from 'express';
-import { facebookCallBack, githubCallBack, googleCallBack, login, logout, refresh, register } from '../controllers/authController.js';
+import { facebookCallBack, googleCallBack, login, logout, refresh, register } from '../controllers/authController.js';
 import passport from 'passport';
 const authRouter = express.Router();
 
