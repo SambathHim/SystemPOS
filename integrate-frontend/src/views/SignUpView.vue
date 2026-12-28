@@ -110,7 +110,7 @@ async function handleEmailSignUp() {
 }
 
 function handleFacebookLogin() {
-  window.location.href = `${API_URL}/auth/facebook`
+  window.location.href = `${API_URL}/api/auth/facebook`
 }
 
 function handleSignIn() {

@@ -77,11 +77,7 @@ function handleForgotPassword() {
 }
 
 function handleFacebookLogin() {
-  window.location.href = `${API_URL}/auth/facebook`;
-}
-
-function handleGitHubLogin() {
-  window.location.href = `${API_URL}/auth/github`;
+  window.location.href = `${API_URL}/api/auth/facebook`;
 }
 
 function handleSignUp() {
