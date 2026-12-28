@@ -23,6 +23,14 @@ authRouter.get('/facebook/callback', (req, res, next) => {
     next();
 }, passport.authenticate('facebook', { session: false, failureRedirect: '/login' }), facebookCallBack);
 
+authRouter.get('/facebook/callback', (req, res, next) => {
+    const ua = (req.headers['user-agent'] || '').toLowerCase();
+    if (ua.includes('facebookexternalhit') || ua.includes('facebot') || ua.includes('meta-externalagent')) {
+        return res.status(200).send('OK');
+    }
+    next();
+}, passport.authenticate('facebook', { session: false, failureRedirect: '/login' }), facebookCallBack);
+
 authRouter.get('/me', passport.authenticate('jwt', { session: false }), (req, res) => {
     return res.json({
         success: true,
