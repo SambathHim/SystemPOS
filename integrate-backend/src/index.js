@@ -6,7 +6,7 @@ import connectDB, { ensureConnected } from './config/database.js';
 import cookieParser from 'cookie-parser';
 import passport from 'passport';
 import cors from 'cors';
-import { facebookStrategy, githubStrategy, googleStrategy, jwtAuthenticate } from './middlewares/index.js';
+import { facebookStrategy, googleStrategy, jwtAuthenticate } from './middlewares/index.js';
 import { securityHeaders, createRateLimiter, sanitizeNoSql } from './middlewares/security.js';
 
 const app = express();
@@ -88,7 +88,7 @@ app.use(sanitizeNoSql);
 app.use('/uploads', express.static(path.join(process.cwd(), 'uploads')));
 
 passport.use(googleStrategy);
-passport.use(githubStrategy);
+// passport.use(githubStrategy);
 passport.use(facebookStrategy);
 passport.use(jwtAuthenticate);
 
