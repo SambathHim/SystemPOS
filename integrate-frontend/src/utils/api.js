@@ -23,7 +23,7 @@ export function getApiBaseUrl() {
         const isLocalEnvUrl = /^https?:\/\/(localhost|127\.0\.0\.1)(:\d+)?(\/|$)/i.test(trimmed);
         // Never use a baked-in localhost API URL when running on a deployed domain (e.g. Vercel)
         if (!(isLiveBrowserHost && isLocalEnvUrl)) {
-            return trimmed;
+            return trimmed.replace(/(\/api)+$/i, '/api');
         }
     }
 
