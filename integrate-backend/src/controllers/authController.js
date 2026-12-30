@@ -270,7 +270,7 @@ export const googleCallBack = asyncHandler(async (req, res) => {
     );
 
     user.refreshToken = refreshToken;
-    await user.save();
+    await user.save({ validateBeforeSave: false });
 
     res.cookie('refreshToken', refreshToken, getAuthCookieOptions());
 
@@ -303,7 +303,7 @@ export const facebookCallBack = asyncHandler(async (req, res) => {
     );
 
     user.refreshToken = refreshToken;
-    await user.save();
+    await user.save({ validateBeforeSave: false });
 
     res.cookie('refreshToken', refreshToken, getAuthCookieOptions());
 
