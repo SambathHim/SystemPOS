@@ -175,6 +175,8 @@ const DEFAULT_SETTINGS = {
   receiptFooter: 'Thank you for shopping at City Express Mart!\nPlease retain this receipt for return within 3 days.',
   incomePin: '',
   merchantPin: '',
+  needsPinSetup: false,
+  isOAuthAccount: false,
   activeRole: 'staff',
   khqrBakongAccount: '',
   khqrBakongAccountKhr: '',
@@ -807,6 +809,28 @@ export const posService = {
     }
 
     return { success: false, message: 'Incorrect PIN' }
+  },
+
+  async setupInitialPin(newPin) {
+    const pin = String(newPin || '').trim()
+    if (!/^\d{4,6}$/.test(pin)) {
+      return { success: false, message: 'PIN must be 4 to 6 numeric digits' }
+    }
+    try {
+      const { data } = await api.post('/settings/setup-pin', { newPin: pin })
+      if (data?.success) {
+        posState.settings.needsPinSetup = false
+        posState.activeRole = 'merchant'
+        localStorage.setItem(getUserStorageKey('activeRole'), JSON.stringify('merchant'))
+        return { success: true }
+      }
+      return { success: false, message: data?.message || 'Failed to create PIN' }
+    } catch (err) {
+      return {
+        success: false,
+        message: err.response?.data?.message || 'Failed to create PIN'
+      }
+    }
   },
 
   async resetOwnerPin(newPin, password) {

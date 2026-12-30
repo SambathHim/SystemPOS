@@ -16,6 +16,7 @@ const mobileMenuOpen = ref(false)
 // Role switcher modal state
 const showRoleModal = ref(false)
 const pinInput = ref('')
+const setupPinConfirm = ref('')
 const pinInputRef = ref(null)
 const pinError = ref('')
 const switchToast = ref('')
@@ -46,6 +47,7 @@ watch(() => route.query.restricted, (val) => {
 function openRoleModal() {
   mobileMenuOpen.value = false
   pinInput.value = ''
+  setupPinConfirm.value = ''
   pinError.value = ''
   showRoleModal.value = true
   focusPinInput()
@@ -58,6 +60,38 @@ function handleSwitchToStaff() {
   // If currently on income or settings, navigate back to register
   if (route.path.includes('/income') || route.path.includes('/settings')) {
     router.push('/dashboard')
+  }
+}
+
+async function handleSetupInitialPin() {
+  pinError.value = ''
+  const pin = pinInput.value.trim()
+  if (!/^\d{4,6}$/.test(pin)) {
+    pinError.value = currentLocale.value === 'km'
+      ? 'លេខកូដ PIN ត្រូវតែជាលេខ ៤ ទៅ ៦ ខ្ទង់'
+      : 'PIN must be 4 to 6 numeric digits'
+    return
+  }
+  if (pin !== setupPinConfirm.value.trim()) {
+    pinError.value = currentLocale.value === 'km'
+      ? 'លេខកូដ PIN បញ្ជាក់មិនត្រូវគ្នាទេ'
+      : 'PIN confirmation does not match'
+    return
+  }
+
+  isVerifyingPin.value = true
+  try {
+    const res = await posService.setupInitialPin(pin)
+    if (res.success) {
+      showRoleModal.value = false
+      pinInput.value = ''
+      setupPinConfirm.value = ''
+      triggerToast(t('role.unlockSuccess'))
+    } else {
+      pinError.value = res.message || 'Failed to create PIN'
+    }
+  } finally {
+    isVerifyingPin.value = false
   }
 }
 
@@ -446,6 +480,47 @@ async function handleLogout() {
             </svg>
             {{ t('role.switchToStaffBtn') }}
           </button>
+        </div>
+
+        <!-- If currently Staff & OAuth account has not created a PIN yet -> One-time PIN Creation -->
+        <div v-else-if="posState.settings.needsPinSetup" class="space-y-4 pt-1">
+          <p class="text-xs text-gray-300">
+            {{ currentLocale === 'km'
+              ? 'អ្នកបានចូលតាម Google/Facebook។ សូមបង្កើតលេខកូដ PIN ម្ចាស់ហាង (៤-៦ ខ្ទង់) ជាលើកដំបូង៖'
+              : 'You signed in with Google/Facebook. Create your 4–6 digit Merchant PIN (one-time setup):' }}
+          </p>
+
+          <form @submit.prevent="handleSetupInitialPin" autocomplete="off" class="space-y-3">
+            <div>
+              <label class="block text-[11px] font-medium text-gray-400 mb-1">
+                {{ currentLocale === 'km' ? 'លេខកូដ PIN ថ្មី (៤-៦ ខ្ទង់)' : 'New Merchant PIN (4–6 digits)' }}
+              </label>
+              <input ref="pinInputRef" v-model="pinInput" type="text" name="pos-setup-pin" maxlength="6" inputmode="numeric"
+                autocomplete="one-time-code" data-lpignore="true" data-form-type="other" placeholder="••••"
+                style="-webkit-text-security: disc;"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-gray-800 text-white text-center tracking-widest text-xl font-mono ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] font-medium text-gray-400 mb-1">
+                {{ currentLocale === 'km' ? 'បញ្ជាក់លេខកូដ PIN' : 'Confirm Merchant PIN' }}
+              </label>
+              <input v-model="setupPinConfirm" type="text" name="pos-setup-pin-confirm" maxlength="6" inputmode="numeric"
+                autocomplete="one-time-code" data-lpignore="true" data-form-type="other" placeholder="••••"
+                style="-webkit-text-security: disc;"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-gray-800 text-white text-center tracking-widest text-xl font-mono ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
+            </div>
+
+            <p v-if="pinError" class="text-xs text-red-400 text-center font-medium">{{ pinError }}</p>
+
+            <button type="submit" :disabled="isVerifyingPin"
+              class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-xs shadow-lg shadow-emerald-600/25 transition flex items-center justify-center gap-2">
+              <span v-if="isVerifyingPin" class="h-4 w-4 rounded-full border-2 border-white/20 border-t-white animate-spin"></span>
+              <span>{{ isVerifyingPin
+                ? (currentLocale === 'km' ? 'កំពុងរក្សាទុក...' : 'Saving...')
+                : (currentLocale === 'km' ? 'បង្កើត PIN និងបើកសិទ្ធិម្ចាស់ហាង' : 'Create PIN & Unlock Merchant') }}</span>
+            </button>
+          </form>
         </div>
 
         <!-- If currently Staff -> Enter PIN to unlock Merchant Mode -->

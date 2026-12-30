@@ -454,17 +454,25 @@ function handleResetDefaults() {
         </div>
 
         <p class="text-xs text-gray-400 leading-relaxed">
-          {{ currentLocale === 'km' 
-            ? 'ដើម្បីសុវត្ថិភាព សូមបញ្ចូលពាក្យសម្ងាត់គណនីរបស់អ្នកដើម្បីបញ្ជាក់អត្តសញ្ញាណជាម្ចាស់ហាង រួចបង្កើតលេខកូដ PIN ថ្មី។' 
-            : 'For security, enter your account login password to verify ownership before setting a new PIN.' }}
+          {{ posState.settings.isOAuthAccount
+            ? (currentLocale === 'km'
+                ? 'សូមបញ្ចូលលេខកូដ PIN បច្ចុប្បន្នរបស់អ្នក ដើម្បីបង្កើតលេខកូដ PIN ថ្មី។'
+                : 'Enter your current Merchant PIN to verify ownership before setting a new PIN.')
+            : (currentLocale === 'km'
+                ? 'ដើម្បីសុវត្ថិភាព សូមបញ្ចូលពាក្យសម្ងាត់គណនីរបស់អ្នកដើម្បីបញ្ជាក់អត្តសញ្ញាណជាម្ចាស់ហាង រួចបង្កើតលេខកូដ PIN ថ្មី។'
+                : 'For security, enter your account login password to verify ownership before setting a new PIN.') }}
         </p>
 
         <form @submit.prevent="handleChangePinSubmit" class="space-y-3 pt-1">
           <div>
             <label class="block text-xs font-medium text-gray-300 mb-1">
-              {{ currentLocale === 'km' ? 'ពាក្យសម្ងាត់គណនី (Login Password)' : 'Owner Account Password' }} *
+              {{ posState.settings.isOAuthAccount
+                ? (currentLocale === 'km' ? 'លេខកូដ PIN បច្ចុប្បន្ន' : 'Current Merchant PIN')
+                : (currentLocale === 'km' ? 'ពាក្យសម្ងាត់គណនី (Login Password)' : 'Owner Account Password') }} *
             </label>
-            <input v-model="changePinPassword" type="password" required autocomplete="current-password"
+            <input v-model="changePinPassword" type="password" required
+              :autocomplete="posState.settings.isOAuthAccount ? 'one-time-code' : 'current-password'"
+              :inputmode="posState.settings.isOAuthAccount ? 'numeric' : 'text'"
               placeholder="••••••••"
               class="w-full px-3 py-2 rounded-xl bg-gray-800 text-white text-sm ring-1 ring-white/10 focus:ring-2 focus:ring-emerald-500 outline-none" />
           </div>

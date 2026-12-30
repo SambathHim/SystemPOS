@@ -23,9 +23,11 @@ export const getSettings = asyncHandler(async (req, res) => {
         });
     }
 
+    const user = await UserModel.findById(userId).select('username firstName +password');
+    const isOAuthAccount = Boolean(user && !user.password);
+
     let settings = await SettingsModel.findOne({ owner: userId });
     if (!settings) {
-        const user = await UserModel.findById(userId).select('username firstName');
         const defaultName = user?.username ? `${user.username}'s Mart` : DEFAULT_SETTINGS.storeName;
         const cashier = user?.firstName || user?.username || DEFAULT_SETTINGS.cashierName;
 
@@ -35,6 +37,8 @@ export const getSettings = asyncHandler(async (req, res) => {
             cashierName: cashier,
             merchantPin: '1234',
             incomePin: '1234',
+            // OAuth (Google/Facebook) users have no password and get prompted to create their PIN once
+            pinConfigured: !isOAuthAccount,
             owner: userId
         });
     } else if (!settings.merchantPin) {
@@ -44,11 +48,17 @@ export const getSettings = asyncHandler(async (req, res) => {
         await settings.save();
     }
 
+    const needsPinSetup =
+        settings.pinConfigured === false ||
+        (isOAuthAccount && settings.pinConfigured === undefined && settings.merchantPin === '1234');
+
     // Security: Do NOT expose raw PIN in general settings response
     const safeData = settings.toObject ? settings.toObject() : { ...settings };
     delete safeData.merchantPin;
     delete safeData.incomePin;
-    safeData.hasMerchantPin = true;
+    safeData.hasMerchantPin = !needsPinSetup;
+    safeData.needsPinSetup = needsPinSetup;
+    safeData.isOAuthAccount = isOAuthAccount;
 
     return res.json({
         success: true,
@@ -177,6 +187,70 @@ export const verifyOwnerPin = asyncHandler(async (req, res) => {
     });
 });
 
+export const setupInitialPin = asyncHandler(async (req, res) => {
+    const userId = req.userId || req.user?.sub;
+    if (!userId) {
+        return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const cleanPin = String(req.body?.newPin || '').trim();
+    if (!cleanPin || cleanPin.length < 4 || cleanPin.length > 6 || !/^\d+$/.test(cleanPin)) {
+        return res.status(400).json({
+            success: false,
+            message: 'PIN must be between 4 and 6 numeric digits'
+        });
+    }
+
+    if (!isDBConnected()) {
+        const current = fallbackUserSettings.get(userId) || { ...DEFAULT_SETTINGS };
+        if (current.pinConfigured === true) {
+            return res.status(403).json({ success: false, message: 'Merchant PIN is already configured' });
+        }
+        current.merchantPin = cleanPin;
+        current.incomePin = cleanPin;
+        current.pinConfigured = true;
+        fallbackUserSettings.set(userId, current);
+        return res.json({ success: true, needsPinSetup: false, message: 'Merchant PIN created successfully' });
+    }
+
+    const user = await UserModel.findById(userId).select('+password');
+    const isOAuthAccount = Boolean(user && !user.password);
+    let settings = await SettingsModel.findOne({ owner: userId });
+
+    if (!settings) {
+        settings = await SettingsModel.create({
+            ...DEFAULT_SETTINGS,
+            merchantPin: cleanPin,
+            incomePin: cleanPin,
+            pinConfigured: true,
+            owner: userId
+        });
+        return res.json({ success: true, needsPinSetup: false, message: 'Merchant PIN created successfully' });
+    }
+
+    const canSetup =
+        settings.pinConfigured === false ||
+        (isOAuthAccount && settings.pinConfigured === undefined && settings.merchantPin === '1234');
+
+    if (!canSetup) {
+        return res.status(403).json({
+            success: false,
+            message: 'Merchant PIN is already configured. Use Change PIN in Store Settings instead.'
+        });
+    }
+
+    settings.merchantPin = cleanPin;
+    settings.incomePin = cleanPin;
+    settings.pinConfigured = true;
+    await settings.save();
+
+    return res.json({
+        success: true,
+        needsPinSetup: false,
+        message: 'Merchant PIN created successfully'
+    });
+});
+
 export const resetOwnerPin = asyncHandler(async (req, res) => {
     const userId = req.userId || req.user?.sub;
     if (!userId) {
@@ -185,12 +259,12 @@ export const resetOwnerPin = asyncHandler(async (req, res) => {
 
     const { newPin, password } = req.body;
     const cleanPin = String(newPin || '').trim();
+    const credential = String(password || '').trim();
 
-    // Strictly require the owner's master account password! Cashiers do not have this.
-    if (!password) {
+    if (!credential) {
         return res.status(400).json({
             success: false,
-            message: 'Owner account login password is required to change or reset the PIN'
+            message: 'Owner account login password (or current PIN for Google/Facebook accounts) is required'
         });
     }
 
@@ -203,11 +277,24 @@ export const resetOwnerPin = asyncHandler(async (req, res) => {
 
     if (isDBConnected()) {
         const user = await UserModel.findById(userId).select('+password');
-        if (!user || !user.password || !(await bcrypt.compare(password, user.password))) {
-            return res.status(401).json({
-                success: false,
-                message: 'Incorrect owner account password. Only the registered account owner can change the PIN.'
-            });
+        const settings = await SettingsModel.findOne({ owner: userId });
+
+        if (user && user.password) {
+            if (!(await bcrypt.compare(credential, user.password))) {
+                return res.status(401).json({
+                    success: false,
+                    message: 'Incorrect owner account password. Only the registered account owner can change the PIN.'
+                });
+            }
+        } else {
+            // OAuth users have no login password -> verify against their current Merchant PIN
+            const currentPin = String(settings?.merchantPin || settings?.incomePin || '1234').trim();
+            if (credential !== currentPin) {
+                return res.status(401).json({
+                    success: false,
+                    message: 'Incorrect current Merchant PIN.'
+                });
+            }
         }
     }
 
@@ -218,17 +305,20 @@ export const resetOwnerPin = asyncHandler(async (req, res) => {
                 ...DEFAULT_SETTINGS,
                 merchantPin: cleanPin,
                 incomePin: cleanPin,
+                pinConfigured: true,
                 owner: userId
             });
         } else {
             settings.merchantPin = cleanPin;
             settings.incomePin = cleanPin;
+            settings.pinConfigured = true;
             await settings.save();
         }
     } else {
         const current = fallbackUserSettings.get(userId) || { ...DEFAULT_SETTINGS };
         current.merchantPin = cleanPin;
         current.incomePin = cleanPin;
+        current.pinConfigured = true;
         fallbackUserSettings.set(userId, current);
     }
 

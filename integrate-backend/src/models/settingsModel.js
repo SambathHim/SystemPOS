@@ -53,6 +53,10 @@ const settingsSchema = new mongoose.Schema(
             default: '1234',
             trim: true,
         },
+        pinConfigured: {
+            type: Boolean,
+            default: true,
+        },
         activeRole: {
             type: String,
             enum: ['merchant', 'staff'],
