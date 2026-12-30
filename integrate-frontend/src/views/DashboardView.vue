@@ -34,6 +34,7 @@ onMounted(() => {
     pinError.value = t('role.accessRestricted')
     focusPinInput()
   }
+  posService.sync()
 })
 
 watch(() => route.query.restricted, (val) => {

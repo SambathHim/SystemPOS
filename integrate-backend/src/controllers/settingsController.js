@@ -50,7 +50,7 @@ export const getSettings = asyncHandler(async (req, res) => {
 
     const needsPinSetup =
         settings.pinConfigured === false ||
-        (isOAuthAccount && settings.pinConfigured === undefined && settings.merchantPin === '1234');
+        (isOAuthAccount && settings.pinConfigured !== true && (!settings.merchantPin || settings.merchantPin === '1234'));
 
     // Security: Do NOT expose raw PIN in general settings response
     const safeData = settings.toObject ? settings.toObject() : { ...settings };
@@ -230,7 +230,7 @@ export const setupInitialPin = asyncHandler(async (req, res) => {
 
     const canSetup =
         settings.pinConfigured === false ||
-        (isOAuthAccount && settings.pinConfigured === undefined && settings.merchantPin === '1234');
+        (isOAuthAccount && settings.pinConfigured !== true && (!settings.merchantPin || settings.merchantPin === '1234'));
 
     if (!canSetup) {
         return res.status(403).json({

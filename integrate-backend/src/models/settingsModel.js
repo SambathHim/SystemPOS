@@ -55,7 +55,6 @@ const settingsSchema = new mongoose.Schema(
         },
         pinConfigured: {
             type: Boolean,
-            default: true,
         },
         activeRole: {
             type: String,
