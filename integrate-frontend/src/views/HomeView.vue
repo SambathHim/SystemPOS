@@ -102,9 +102,9 @@ function handleSignUp() {
       <LanguageToggle variant="pill" />
     </div>
 
-    <!-- Unified Centered Split Login Container with Animated Green Corner Glow -->
-    <div class="login-glow-wrapper relative z-10 w-full max-w-4xl mx-auto p-[2px] rounded-3xl overflow-hidden shadow-2xl shadow-black/70">
-      <div class="relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 rounded-[calc(1.5rem-2px)] overflow-hidden bg-slate-950/90 backdrop-blur-xl ring-1 ring-white/10">
+    <!-- Unified Centered Split Login Container with Border-Only Green Light Beam -->
+    <div class="login-glow-wrapper relative z-10 w-full max-w-4xl mx-auto rounded-3xl shadow-2xl shadow-black/70">
+      <div class="relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-slate-950/80 backdrop-blur-xl ring-1 ring-white/10">
       <!-- Left Side: Brand Panel -->
       <div class="lg:col-span-5 bg-gradient-to-br from-emerald-950/70 via-slate-900/70 to-slate-950/90 border-b lg:border-b-0 lg:border-r border-white/10 px-8 py-10 sm:p-10 flex flex-col items-center justify-center text-center">
         <div class="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-2xl bg-slate-950/60 p-2.5 shadow-xl shadow-black/40 ring-1 ring-emerald-400/30">
@@ -113,7 +113,7 @@ function handleSignUp() {
         <h1 class="mt-5 text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-100">
           SystemPOS
         </h1>
-        <p class="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xs">
+        <p class="mt-2.5 text-xs sm:text-sm text-slate-300 leading-relaxed max-w-xs hidden sm:block">
           {{ currentLocale === 'km'
             ? 'ប្រព័ន្ធគ្រប់គ្រងការលក់ ស្តុកទំនិញ និងការទូទាត់ប្រាក់ Bakong KHQR ទំនើបសម្រាប់ហាងលក់រាយ។'
             : 'Modern Retail Point of Sale, Inventory Management & Bakong KHQR Checkout.' }}
@@ -256,29 +256,39 @@ function handleSignUp() {
 </template>
 
 <style scoped>
-/* Animated emerald-green light beam running smoothly around the login card corners */
+@property --border-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Emerald-green light beam masked strictly to the 2px outer border */
 .login-glow-wrapper::before {
   content: '';
   position: absolute;
-  inset: -120%;
+  inset: 0;
+  border-radius: 1.5rem;
+  padding: 2px;
   background: conic-gradient(
-    from 0deg,
-    transparent 0deg 260deg,
-    rgba(16, 185, 129, 0.25) 285deg,
-    #34d399 325deg,
-    #10b981 345deg,
+    from var(--border-angle),
+    transparent 0deg 280deg,
+    rgba(16, 185, 129, 0.35) 305deg,
+    #34d399 335deg,
+    #10b981 350deg,
     transparent 360deg
   );
-  animation: border-spin 5s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  animation: border-angle-spin 4s linear infinite;
   pointer-events: none;
+  z-index: 20;
 }
 
-@keyframes border-spin {
-  from {
-    transform: rotate(0deg);
-  }
+@keyframes border-angle-spin {
   to {
-    transform: rotate(360deg);
+    --border-angle: 360deg;
   }
 }
 

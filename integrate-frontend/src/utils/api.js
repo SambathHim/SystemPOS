@@ -1,14 +1,7 @@
 import axios from "axios";
 import { clearToken, getAccessToken, setTokens } from "./token";
 
-/**
- * Resolves the backend API base URL dynamically.
- * Priority:
- *  1. VITE_BACKEND_URL in .env (e.g. https://api.yourdomain.com/api or /api)
- *  2. VITE_DOMAIN_NAME in .env (e.g. yourdomain.com -> https://yourdomain.com/api)
- *  3. In-browser detection (when hosted on a custom domain with reverse proxy like Nginx)
- *  4. Default to http://localhost:3000/api for local development
- */
+
 export function getApiBaseUrl() {
     const isLiveBrowserHost =
         typeof window !== 'undefined' &&

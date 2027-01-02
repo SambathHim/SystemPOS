@@ -668,9 +668,6 @@ function formatPrice(val) {
             </span>
             <span class="font-bold">{{ barcodeToPcConnected ? t('register.barcodeConnected') : t('register.barcodeDisconnected') }}</span>
           </div>
-          <span class="text-xs text-gray-400 hidden xl:inline">
-            {{ barcodeToPcConnected ? 'Mobile scanner connected! Aim phone camera at any barcode' : t('register.barcodePlaceholder') }}
-          </span>
         </div>
 
         <!-- Scanner Gun Input, Language Toggle & Theme Toggle -->
@@ -696,24 +693,6 @@ function formatPrice(val) {
           <LanguageToggle variant="compact" />
           <ThemeToggle variant="icon" />
         </div>
-      </div>
-
-      <!-- Quick Test Barcode Bar (for rapid click-to-scan demo) -->
-      <div v-if="posState.products.length > 0"
-        class="px-4 py-1.5 bg-gray-900/60 border-b border-white/5 flex items-center gap-2 overflow-x-auto text-[11px] scrollbar-thin">
-        <span class="text-gray-400 font-medium shrink-0 flex items-center gap-1">
-          <svg class="h-3.5 w-3.5 text-amber-400" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" d="m3.75 13.5 10.5-11.25L12 10.5h8.25L9.75 21.75 12 13.5H3.75Z" />
-          </svg>
-          Quick Barcode Demo:
-        </span>
-        <button v-for="p in posState.products.slice(0, 5)" :key="'scan-' + p.id"
-          @click="processBarcodeScan(p.barcode)"
-          :title="`Scan barcode ${p.barcode} for ${p.name}`"
-          class="px-2 py-0.5 rounded bg-gray-800 hover:bg-emerald-600/30 hover:border-emerald-500/40 border border-white/10 text-gray-300 hover:text-white transition whitespace-nowrap shrink-0 flex items-center gap-1.5">
-          <span class="font-mono text-emerald-400">{{ p.barcode }}</span>
-          <span class="truncate max-w-[100px]">({{ p.name }})</span>
-        </button>
       </div>
 
       <!-- Instant Scanner Feedback Toast -->
