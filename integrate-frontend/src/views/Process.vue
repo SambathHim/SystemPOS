@@ -24,13 +24,19 @@ const router = useRouter()
 onMounted(async () => {
     const urlParams = new URLSearchParams(window.location.search)
     const token = urlParams.get('token')
+    const error = urlParams.get('error')
+
+    if (error || !token) {
+        router.replace({ path: '/', query: { error: error || 'AuthenticationFailed' } })
+        return
+    }
+
     try {
         const { data } = await api.get('/auth/me', {
             headers: {
                 Authorization: `Bearer ${token}`
             }
         })
-        console.log(data)
         if (data.user) {
             localStorage.setItem('user', JSON.stringify(data.user))
         }
@@ -43,9 +49,10 @@ onMounted(async () => {
             document.title,
             window.location.pathname
         )
-        router.push('/dashboard')
+        router.replace('/dashboard')
     } catch (err) {
-        console.log(err)
+        console.error('OAuth login completion failed:', err)
+        router.replace({ path: '/', query: { error: 'AuthenticationFailed' } })
     }
 })
 </script>

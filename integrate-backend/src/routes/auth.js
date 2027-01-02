@@ -41,7 +41,7 @@ authRouter.get('/google/callback', (req, res, next) => {
     })(req, res, next);
 });
 
-authRouter.get('/facebook', passport.authenticate('facebook', { session: false, scope: ['email'] }));
+authRouter.get('/facebook', passport.authenticate('facebook', { session: false, scope: ['public_profile', 'email'] }));
 
 authRouter.get('/facebook/callback', (req, res, next) => {
     const ua = (req.headers['user-agent'] || '').toLowerCase();
@@ -52,6 +52,11 @@ authRouter.get('/facebook/callback', (req, res, next) => {
 
     const code = typeof req.query.code === 'string' ? req.query.code : '';
     const frontendTarget = getFrontendRedirectUrl();
+
+    if (req.query.error) {
+        console.warn('Facebook OAuth returned error:', req.query.error, req.query.error_description || '');
+        return res.redirect(`${frontendTarget}/login?error=AuthenticationFailed`);
+    }
 
     if (code) {
         const cached = usedFacebookCodes.get(code);
