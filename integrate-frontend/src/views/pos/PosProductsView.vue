@@ -9,6 +9,8 @@ import LanguageToggle from '@/components/LanguageToggle.vue'
 const searchQuery = ref('')
 const selectedCategory = ref('All')
 const filterLowStock = ref(false)
+const selectedIds = ref([])
+const isBulkDeleting = ref(false)
 
 // Modals
 const showAddModal = ref(false)
@@ -70,6 +72,49 @@ const totalInventoryValue = computed(() => {
 const totalUnitsCount = computed(() => {
   return posState.products.reduce((sum, p) => sum + p.stock, 0)
 })
+
+const allFilteredSelected = computed(() => {
+  if (filteredProducts.value.length === 0) return false
+  const selectedSet = new Set(selectedIds.value)
+  return filteredProducts.value.every(p => selectedSet.has(p.id))
+})
+
+function toggleSelectAll() {
+  if (allFilteredSelected.value) {
+    const visibleSet = new Set(filteredProducts.value.map(p => p.id))
+    selectedIds.value = selectedIds.value.filter(id => !visibleSet.has(id))
+  } else {
+    const merged = new Set(selectedIds.value)
+    filteredProducts.value.forEach(p => merged.add(p.id))
+    selectedIds.value = Array.from(merged)
+  }
+}
+
+function toggleRowSelection(id) {
+  const idx = selectedIds.value.indexOf(id)
+  if (idx === -1) {
+    selectedIds.value.push(id)
+  } else {
+    selectedIds.value.splice(idx, 1)
+  }
+}
+
+async function handleBulkDelete() {
+  const count = selectedIds.value.length
+  if (count === 0) return
+  const msg = currentLocale.value === 'km'
+    ? `តើអ្នកពិតជាចង់លុបទំនិញចំនួន ${count} មុខដែលបានជ្រើសរើសមែនទេ?`
+    : `Are you sure you want to delete ${count} selected product(s)?`
+  if (!confirm(msg)) return
+
+  isBulkDeleting.value = true
+  try {
+    await posService.deleteProductsBulk([...selectedIds.value])
+    selectedIds.value = []
+  } finally {
+    isBulkDeleting.value = false
+  }
+}
 
 // File Upload Handler
 function handleFileUpload(event) {
@@ -317,12 +362,41 @@ function exportInventoryCsv() {
       </label>
     </div>
 
+    <!-- Bulk Selection Bar -->
+    <div v-if="selectedIds.length > 0"
+      class="bg-red-500/10 border border-red-500/30 rounded-2xl px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 text-xs font-semibold text-white">
+        <span class="px-2 py-0.5 rounded-md bg-red-500/20 text-red-400 font-bold">{{ selectedIds.length }}</span>
+        <span>{{ currentLocale === 'km' ? 'មុខទំនិញត្រូវបានជ្រើសរើស' : 'product(s) selected' }}</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button type="button" @click="selectedIds = []"
+          class="px-3 py-1.5 rounded-xl bg-gray-800 hover:bg-gray-700 text-xs font-semibold text-gray-300 border border-white/10 transition">
+          {{ currentLocale === 'km' ? 'បោះបង់ការជ្រើសរើស' : 'Clear Selection' }}
+        </button>
+        <button type="button" @click="handleBulkDelete" :disabled="isBulkDeleting"
+          class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-red-600 hover:bg-red-500 disabled:opacity-50 text-white text-xs font-semibold shadow-sm transition">
+          <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" />
+          </svg>
+          <span>{{ isBulkDeleting
+            ? (currentLocale === 'km' ? 'កំពុងលុប...' : 'Deleting...')
+            : (currentLocale === 'km' ? `លុបទាំងអស់ (${selectedIds.length})` : `Delete Selected (${selectedIds.length})`) }}</span>
+        </button>
+      </div>
+    </div>
+
     <!-- Products Table / Catalog -->
     <div class="bg-gray-800 border border-white/10 rounded-2xl overflow-hidden shadow-xl">
       <div class="overflow-x-auto">
         <table class="w-full text-left text-sm text-gray-300">
           <thead class="bg-gray-800/80 border-b border-white/10 text-xs text-gray-400 uppercase tracking-wider">
             <tr>
+              <th class="py-3.5 pl-4 pr-2 w-10">
+                <input type="checkbox" :checked="allFilteredSelected" @change="toggleSelectAll"
+                  :title="currentLocale === 'km' ? 'ជ្រើសរើសទាំងអស់' : 'Select All'"
+                  class="rounded bg-gray-800 border-white/20 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+              </th>
               <th class="py-3.5 px-4">{{ t('products.productName') }}</th>
               <th class="py-3.5 px-4">{{ t('products.category') }}</th>
               <th class="py-3.5 px-4">{{ t('products.barcode') }}</th>
@@ -334,12 +408,18 @@ function exportInventoryCsv() {
           </thead>
           <tbody class="divide-y divide-white/5">
             <tr v-if="filteredProducts.length === 0">
-              <td colspan="7" class="py-12 text-center text-gray-500">
+              <td colspan="8" class="py-12 text-center text-gray-500">
                 {{ currentLocale === 'km' ? 'មិនមានទំនិញស្របតាមការស្វែងរកទេ' : 'No products found matching the criteria.' }}
               </td>
             </tr>
 
-            <tr v-for="product in filteredProducts" :key="product.id" class="hover:bg-white/[0.02] transition">
+            <tr v-for="product in filteredProducts" :key="product.id"
+              :class="['hover:bg-white/[0.02] transition', selectedIds.includes(product.id) ? 'bg-emerald-500/5' : '']">
+              <!-- Select Checkbox -->
+              <td class="py-3 pl-4 pr-2">
+                <input type="checkbox" :checked="selectedIds.includes(product.id)" @change="toggleRowSelection(product.id)"
+                  class="rounded bg-gray-800 border-white/20 text-emerald-600 focus:ring-emerald-500 cursor-pointer" />
+              </td>
               <!-- Name & Image -->
               <td class="py-3 px-4">
                 <div class="flex items-center gap-3">

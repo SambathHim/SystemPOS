@@ -335,6 +335,45 @@ export const deleteProduct = asyncHandler(async (req, res) => {
     });
 });
 
+export const bulkDeleteProducts = asyncHandler(async (req, res) => {
+    const userId = req.userId || req.user?.sub;
+    if (!userId) {
+        return res.status(401).json({ success: false, message: 'Authentication required' });
+    }
+
+    const ids = Array.isArray(req.body?.ids) ? req.body.ids.map(String).filter(Boolean) : [];
+    if (ids.length === 0) {
+        return res.status(400).json({ success: false, message: 'No product IDs provided' });
+    }
+
+    if (!isDBConnected()) {
+        const idSet = new Set(ids);
+        let removed = 0;
+        for (let i = DEFAULT_PRODUCTS.length - 1; i >= 0; i--) {
+            if (idSet.has(DEFAULT_PRODUCTS[i].customId) || idSet.has(DEFAULT_PRODUCTS[i].id)) {
+                DEFAULT_PRODUCTS.splice(i, 1);
+                removed++;
+            }
+        }
+        return res.json({ success: true, deletedCount: removed, message: `${removed} product(s) deleted` });
+    }
+
+    const objectIds = ids.filter(id => /^[0-9a-fA-F]{24}$/.test(id));
+    const result = await ProductModel.deleteMany({
+        owner: userId,
+        $or: [
+            { customId: { $in: ids } },
+            ...(objectIds.length > 0 ? [{ _id: { $in: objectIds } }] : [])
+        ]
+    });
+
+    return res.json({
+        success: true,
+        deletedCount: result.deletedCount || 0,
+        message: `${result.deletedCount || 0} product(s) deleted successfully`
+    });
+});
+
 export const quickRestock = asyncHandler(async (req, res) => {
     const userId = req.userId || req.user?.sub;
     if (!userId) {

@@ -11,7 +11,8 @@ import {
     quickRestock,
     seedProducts,
     updateProduct,
-    uploadProductImage
+    uploadProductImage,
+    bulkDeleteProducts
 } from '../controllers/productController.js';
 import { verifyJWT } from '../middlewares/index.js';
 
@@ -56,6 +57,7 @@ productRouter.use(verifyJWT);
 productRouter.get('/', getAllProducts);
 productRouter.get('/categories', getCategories);
 productRouter.post('/seed', seedProducts);
+productRouter.post('/bulk-delete', bulkDeleteProducts);
 productRouter.post('/upload-image', optionalUpload, uploadProductImage);
 
 productRouter.get('/:id', getProductById);

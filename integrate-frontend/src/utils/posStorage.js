@@ -592,6 +592,25 @@ export const posService = {
     return false
   },
 
+  async deleteProductsBulk(ids = []) {
+    const cleanIds = Array.isArray(ids) ? ids.map(String).filter(Boolean) : []
+    if (cleanIds.length === 0) return 0
+
+    const idSet = new Set(cleanIds)
+    const beforeCount = posState.products.length
+    posState.products = posState.products.filter(
+      p => !idSet.has(String(p.id)) && !idSet.has(String(p._id))
+    )
+    const removedCount = beforeCount - posState.products.length
+
+    try {
+      await api.post('/products/bulk-delete', { ids: cleanIds })
+    } catch (err) {
+      console.warn('Products deleted locally, backend bulk delete warning:', err.message)
+    }
+    return removedCount
+  },
+
   addToCart(product) {
     const existing = posState.cart.find(item => item.id === product.id)
     if (existing) {
