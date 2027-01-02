@@ -270,7 +270,7 @@ async function handleLogout() {
 
       </nav>
 
-      <!-- Language, Theme Switcher & Cashier Profile -->
+      <!-- Language & Cashier Profile -->
       <div class="shrink-0 border-t border-white/10 bg-gray-800 space-y-0.5">
         <!-- Language Switcher Row -->
         <div class="px-4 py-2 flex items-center justify-between border-b border-white/5">
@@ -278,15 +278,9 @@ async function handleLogout() {
           <LanguageToggle variant="pill" />
         </div>
 
-        <!-- Theme Toggle Row -->
-        <div class="px-4 py-2 flex items-center justify-between border-b border-white/5">
-          <span class="text-xs font-medium text-gray-400">{{ t('nav.theme') }}</span>
-          <ThemeToggle variant="pill" />
-        </div>
-
         <!-- Cashier & Logout -->
         <div class="p-3.5">
-          <div class="flex items-center gap-3">
+          <div class="flex items-center gap-3 ">
             <div class="h-9 w-9 rounded-xl bg-emerald-500/15 text-emerald-400 font-bold flex items-center justify-center text-xs shrink-0 border border-emerald-500/30">
               POS
             </div>
@@ -327,8 +321,7 @@ async function handleLogout() {
           <span :class="['h-1.5 w-1.5 rounded-full', posService.isMerchant() ? 'bg-emerald-400' : 'bg-emerald-400']"></span>
           <span>{{ posService.isMerchant() ? t('role.merchant') : t('role.staff') }}</span>
         </button>
-        <LanguageToggle variant="compact" />
-        <ThemeToggle variant="icon" />
+
         <button @click="mobileMenuOpen = !mobileMenuOpen" class="p-2 text-gray-300 hover:text-white">
           <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke-width="1.8" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6.75h16.5M3.75 12h16.5m-16.5 5.25h16.5" />

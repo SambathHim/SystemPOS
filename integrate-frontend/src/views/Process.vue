@@ -32,6 +32,7 @@ onMounted(async () => {
     }
 
     try {
+        setTokens(token, '')
         const { data } = await api.get('/auth/me', {
             headers: {
                 Authorization: `Bearer ${token}`
@@ -40,7 +41,6 @@ onMounted(async () => {
         if (data.user) {
             localStorage.setItem('user', JSON.stringify(data.user))
         }
-        setTokens(token, '')
         posService.clearUserState()
         posService.switchToStaff()
         await posService.sync()
