@@ -77,7 +77,7 @@ function handleForgotPassword() {
 }
 
 function handleFacebookLogin() {
-  window.location.href = `${API_URL}/api/auth/facebook`;
+  window.location.href = `${API_URL}/auth/facebook`;
 }
 
 function handleSignUp() {
