@@ -102,8 +102,9 @@ function handleSignUp() {
       <LanguageToggle variant="pill" />
     </div>
 
-    <!-- Unified Centered Split Login Container -->
-    <div class="relative z-10 w-full max-w-4xl mx-auto grid grid-cols-1 lg:grid-cols-12 rounded-3xl overflow-hidden bg-slate-950/80 backdrop-blur-xl shadow-2xl shadow-black/70 ring-1 ring-white/15">
+    <!-- Unified Centered Split Login Container with Animated Green Corner Glow -->
+    <div class="login-glow-wrapper relative z-10 w-full max-w-4xl mx-auto p-[2px] rounded-3xl overflow-hidden shadow-2xl shadow-black/70">
+      <div class="relative z-10 w-full grid grid-cols-1 lg:grid-cols-12 rounded-[calc(1.5rem-2px)] overflow-hidden bg-slate-950/90 backdrop-blur-xl ring-1 ring-white/10">
       <!-- Left Side: Brand Panel -->
       <div class="lg:col-span-5 bg-gradient-to-br from-emerald-950/70 via-slate-900/70 to-slate-950/90 border-b lg:border-b-0 lg:border-r border-white/10 px-8 py-10 sm:p-10 flex flex-col items-center justify-center text-center">
         <div class="flex h-24 w-24 sm:h-28 sm:w-28 items-center justify-center rounded-2xl bg-slate-950/60 p-2.5 shadow-xl shadow-black/40 ring-1 ring-emerald-400/30">
@@ -247,6 +248,7 @@ function handleSignUp() {
           </button>
         </p>
 
+        </div>
       </div>
       </div>
     </div>
@@ -254,6 +256,32 @@ function handleSignUp() {
 </template>
 
 <style scoped>
+/* Animated emerald-green light beam running smoothly around the login card corners */
+.login-glow-wrapper::before {
+  content: '';
+  position: absolute;
+  inset: -120%;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg 260deg,
+    rgba(16, 185, 129, 0.25) 285deg,
+    #34d399 325deg,
+    #10b981 345deg,
+    transparent 360deg
+  );
+  animation: border-spin 5s linear infinite;
+  pointer-events: none;
+}
+
+@keyframes border-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 /* Keep the login card & inputs cohesive against the dark supermarket backdrop even in Light Mode */
 .login-page :deep(.login-input) {
   background-color: rgba(15, 23, 42, 0.88) !important;
